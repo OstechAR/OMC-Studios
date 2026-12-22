@@ -308,7 +308,8 @@ export function mount(section) {
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     // On a wide screen the stage sits to the right of the caption; on a phone it sits above it.
-    if (W >= 900) { camera.setViewOffset(W, H, -W * 0.2, -H * 0.02, W, H); reach = clamp(2.05 / camera.aspect, 1, 3.4); }
+    // Wide screens, and phones held sideways, put the stage beside the caption.
+    if (W >= 900 || (W >= 560 && H <= 520 && W > H * 1.3)) { camera.setViewOffset(W, H, -W * 0.2, -H * 0.02, W, H); reach = clamp(2.05 / camera.aspect, 1, 3.4); }
     else { camera.setViewOffset(W, H, 0, H * 0.15, W, H); reach = clamp(1.32 / camera.aspect, 1, 3.4); }
     camera.updateProjectionMatrix();
     const scale = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360));

@@ -156,7 +156,7 @@ window.OMC = {
     {
       id: 'interactive',
       name: 'OMC Interactive',
-      kind: 'Interactive',
+      kind: 'Explanations, simulations and tools',
       line: 'Explanations, simulations and tools that people move through themselves.',
       intro: 'OMC Interactive builds pieces for the web that the viewer drives: stepped 3D explanations, simulations, calculators and product finders. It works from the same sets and assets OMC Visual builds for film.',
       status: 'Taking briefs for interactive web pieces, simulations, calculators and product finders.',
