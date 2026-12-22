@@ -460,7 +460,7 @@ export function mount(section) {
     });
     section.style.setProperty('--accent', `var(--${HOUSE[names[shot]]})`);
     section.style.setProperty('--p', (P / N).toFixed(4));
-    if (hudShot) hudShot.textContent = `Shot ${String(shot + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')} · ${beats[shot].dataset.name || names[shot]}`;
+    if (hudShot) hudShot.textContent = `Shot ${String(shot + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
     if (hudTime) {
       const frames = Math.round((P / N) * N * 96), f = frames % 24, s = Math.floor(frames / 24);
       hudTime.textContent = `00:00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;

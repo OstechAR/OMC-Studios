@@ -59,9 +59,16 @@ Only list work that is published and that the brand has agreed to show.
 `title`, a `text` and a `get` list (what the client receives). It appears on
 the house's page and in the home page service menu. No other file needs editing.
 
+## What visitors see first, and what is folded away
+The pages lead with work and the reel and keep text short. The detail is still
+there, one click deeper: each house page has a "Full specification" block, and
+the process page has "All twelve gates". Both open on click, and a link to a
+service (for example `visual.html#short-form-series`) opens the block for you.
+
 ## Change a gate
 `content.js`, section `gates`. `client: true` marks a gate the client signs.
-The counts on the home page ("12 gates. You sign 4") follow automatically.
+The home and process pages show only the gates marked this way, and the
+count in the heading follows automatically.
 
 ## The reel (the 3D sections that move as you scroll)
 The home page and the three house pages each have a reel: a 3D stage that

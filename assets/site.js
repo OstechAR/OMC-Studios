@@ -80,7 +80,6 @@ function houseCards() {
     <span class="label">${esc(h.kind)}</span>
     <h3>${esc(h.name)}</h3>
     <p>${esc(h.line)}</p>
-    <ul>${(h.services || []).slice(0, 4).map((s) => `<li>${esc(s.title)}</li>`).join('')}</ul>
     <span class="go">See what ${esc(h.name)} makes</span>
   </a>`).join('')}</div>`;
 }
@@ -112,6 +111,15 @@ function gateStrip(full) {
   </li>`).join('')}</ol>`;
 }
 
+/* The few gates the client signs, as a short row. */
+function signRow() {
+  return `<ol class="signs-row">${GATES.filter((g) => g.client).map((g, i) => `<li>
+    <span class="n">${String(i + 1).padStart(2, '0')}</span>
+    <b>${esc(g.name)}</b>
+    <span class="text">${esc(g.text)}</span>
+  </li>`).join('')}</ol>`;
+}
+
 /* ---------- Work ---------- */
 const PLAY = '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>';
 
@@ -137,7 +145,6 @@ function workCard(w) {
     <div class="work-text">
       <p class="label">${esc(w.kind)}${w.brand ? ' · for ' + esc(w.brand) : ''}</p>
       <h3>${esc(w.title)}</h3>
-      ${w.text ? `<p>${esc(w.text)}</p>` : ''}
       <p class="did">${esc(w.did || '')}</p>
       <div class="tags">${tags}</div>
       ${link}
@@ -166,30 +173,6 @@ function renderWork(slot) {
 function renderHouse(slot, h) {
   const mine = WORK.filter((w) => (w.houses || []).includes(h.id)).slice(0, h.id === 'games' ? 4 : 6);
   slot.innerHTML = `
-  <section class="section">
-    <div class="section-head"><p class="label">What you can commission</p><h2>What ${esc(h.name)} makes</h2></div>
-    <div class="services">${(h.services || []).map((s, i) => `<article class="service" id="${slug(s.title)}">
-      <span class="n">${String(i + 1).padStart(2, '0')}</span>
-      <div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>
-      <div class="get"><p class="label">You receive</p><ul>${(s.get || []).map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>
-    </article>`).join('')}</div>
-  </section>
-
-  <section class="section">
-    <div class="split">
-      <div class="section-head"><p class="label">How the work is checked</p><h2>Nothing is finished until it has been tested</h2>
-        <p class="lede">Each of these is a point where the work stops until it passes. <a href="process.html">See every gate</a>.</p></div>
-      <ol class="method">${(h.method || []).map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="split">
-      <div class="section-head"><p class="label">Technical standards</p><h2>What we hold every job to</h2></div>
-      ${standardsGrid(h.standards)}
-    </div>
-  </section>
-
   ${mine.length ? `<section class="section">
     <div class="section-head row"><div><p class="label">Shipped work</p><h2>Made by ${esc(h.name)}</h2></div><a class="text-link" href="work.html">All work</a></div>
     ${workGrid(mine)}
@@ -197,19 +180,54 @@ function renderHouse(slot, h) {
 
   <section class="section">
     <div class="split">
-      <div class="section-head"><p class="label">Before you write to us</p><h2>What we need from you</h2>
-        <p class="lede">You don’t need all of it to start. The more of it we have, the closer the first quote will be.</p>
+      <div class="section-head"><p class="label">What you can commission</p><h2>What ${esc(h.name)} makes</h2>
         <div class="actions"><a class="btn primary" href="start.html?house=${esc(h.id)}">Write a brief</a></div></div>
-      <ul class="checks">${(h.needs || []).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+      <ul class="makes">${(h.services || []).map((s) => `<li><a href="#${slug(s.title)}">${esc(s.title)}</a></li>`).join('')}</ul>
     </div>
   </section>
 
-  <section class="section">
-    <div class="split">
-      <div class="section-head"><p class="label">Questions</p><h2>Asked about ${esc(h.name)}</h2></div>
-      ${faqList(h.faqs)}
-    </div>
-  </section>`;
+  <details class="spec" id="specification">
+    <summary><span><b>Full specification</b><span class="sub">What you receive, how the work is checked, technical standards and questions</span></span></summary>
+
+    <section class="section">
+      <div class="section-head"><p class="label">Services</p><h2>What you receive</h2></div>
+      <div class="services">${(h.services || []).map((s, i) => `<article class="service" id="${slug(s.title)}">
+        <span class="n">${String(i + 1).padStart(2, '0')}</span>
+        <div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>
+        <div class="get"><p class="label">You receive</p><ul>${(s.get || []).map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>
+      </article>`).join('')}</div>
+    </section>
+
+    <section class="section">
+      <div class="split">
+        <div class="section-head"><p class="label">Checks</p><h2>How the work is checked</h2>
+          <p class="lede">Each of these is a point where the work stops until it passes. <a href="process.html">How a job runs</a>.</p></div>
+        <ol class="method">${(h.method || []).map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="split">
+        <div class="section-head"><p class="label">Standards</p><h2>Technical standards</h2></div>
+        ${standardsGrid(h.standards)}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="split">
+        <div class="section-head"><p class="label">Before you write to us</p><h2>What we need from you</h2>
+          <p class="lede">You don’t need all of it to start.</p></div>
+        <ul class="checks">${(h.needs || []).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="split">
+        <div class="section-head"><p class="label">Questions</p><h2>Asked about ${esc(h.name)}</h2></div>
+        ${faqList(h.faqs)}
+      </div>
+    </section>
+  </details>`;
 }
 
 /* ---------- The brief form ---------- */
@@ -320,6 +338,7 @@ const renderers = {
   house: (el) => { const h = house(el.dataset.house); if (h) renderHouse(el, h); },
   'house-status': (el) => { const h = house(el.dataset.house); if (h) el.textContent = h.status || ''; },
   brief: renderBrief,
+  'sign-row': (el) => { el.innerHTML = signRow(); },
   signs: (el) => { el.textContent = String(GATES.filter((g) => g.client).length); },
   'gate-count': (el) => { el.textContent = String(GATES.length); },
 };
@@ -328,12 +347,19 @@ for (const el of $$('[data-render]')) {
   if (fn) fn(el);
 }
 
-// Sections are built after the page loads, so a link to one (visual.html#short-form-series)
-// has to be followed again once it exists.
-if (location.hash.length > 1) {
-  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (target) target.scrollIntoView();
-}
+// Sections are built after the page loads, and some sit inside a closed "Full
+// specification" block, so a link to one (visual.html#short-form-series) has to be
+// followed by hand: open whatever encloses it, then scroll to it.
+const follow = () => {
+  if (location.hash.length < 2) return;
+  let target = null;
+  try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { target = null; }
+  if (!target) return;
+  for (let d = target.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+  target.scrollIntoView();
+};
+follow();
+window.addEventListener('hashchange', follow);
 
 /* ---------- The reel: 3D sections driven by scroll (assets/stage.js) ----------
    The captions are ordinary page content. Only when the browser can draw 3D,
