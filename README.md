@@ -16,6 +16,8 @@ start.html          the brief form
 content.js          ALL the detail: houses, services, gates, standards, work, questions
 assets/site.css     the look
 assets/site.js      the engine that builds the detailed sections from content.js
+assets/stage.js     the reel: the 3D sections that move as you scroll
+assets/vendor/      three.js, the 3D library the reel uses (served from this site)
 assets/work/        still images for the work page
 ```
 
@@ -61,6 +63,22 @@ the house's page and in the home page service menu. No other file needs editing.
 `content.js`, section `gates`. `client: true` marks a gate the client signs.
 The counts on the home page ("12 gates. You sign 4") follow automatically.
 
+## The reel (the 3D sections that move as you scroll)
+The home page and the three house pages each have a reel: a 3D stage that
+stays in place while the visitor scrolls, with one caption per shot. It is
+drawn live in the browser by `assets/stage.js`; none of it is video.
+
+- **Change a caption:** edit the text inside the matching
+  `<article class="beat" data-beat="...">` in the page's `.html` file.
+- **Change which shots a page shows:** add or remove a whole `<article>`.
+  The shots are `generate`, `build`, `look`, `sound`, `master`, `games`,
+  `evaporate`, and a page can use any run of them in that order.
+- **Change colours, speed or shapes:** `assets/stage.js`. The camera position
+  for each shot is the `POSE` list at the top.
+
+Browsers that cannot draw 3D, and visitors whose device is set to reduce
+motion, see the captions as a plain row of cards instead.
+
 ## The brief form
 `start.html` builds an email from what the visitor types and opens it in
 their own email app, addressed to the studio address. Nothing is sent to or
@@ -71,7 +89,7 @@ The choices in the form's drop-downs are in `content.js`, section `brief`.
 
 ## Privacy
 The site sets no cookies and loads no analytics. Fonts come from Google
-Fonts. A video only loads from YouTube when the visitor presses play.
+Fonts. The 3D library is served from this site, not from another company. A video only loads from YouTube when the visitor presses play.
 
 ## If the site shows "content file didn't load"
 The last edit to `content.js` has a typo: usually a missing comma between

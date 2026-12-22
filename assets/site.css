@@ -228,6 +228,60 @@ h3 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01e
 .filters button[aria-pressed="true"] { background: var(--white); border-color: var(--white); color: var(--black); font-weight: 600; }
 .empty { padding: 28px 0; color: var(--muted); }
 
+/* ---------- The reel: a 3D stage driven by scroll (assets/stage.js) ----------
+   Without WebGL, or when the visitor asks for reduced motion, the captions
+   show as a plain row of cards and nothing below applies. */
+.stage { padding: 56px 0; border-top: 1px solid var(--hairline); }
+.stage-head { margin-bottom: 28px; }
+.stage-canvas, .stage-hud { display: none; }
+.beats { display: grid; gap: 14px; width: 100%; max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); }
+.beat { display: grid; gap: 8px; align-content: start; padding: 22px 20px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface); }
+.beat .label { color: var(--h); }
+.beat h3 { font-size: 20px; }
+.beat p:not(.label) { color: var(--muted); }
+.beat .hover, .beat .touch, .stage-head .lede { display: none; }
+.is-live .beat .hover { display: inline; }
+.is-live .stage-head .lede { display: block; }
+
+.stage.is-live { padding: 0; }
+.is-live .stage-head { padding-top: 56px; margin-bottom: 0; padding-bottom: 8px; }
+.is-live .stage-track { height: calc(var(--beats, 6) * 92vh + 100vh); }
+.is-live .stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.is-live .stage-canvas { display: block; position: absolute; inset: 0; }
+.is-live .stage-canvas canvas { display: block; width: 100%; height: 100%; }
+.is-live .stage-pin::after { content: ''; position: absolute; inset: auto 0 0 0; height: 58%; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.9) 62%); pointer-events: none; }
+.is-live .beats { position: absolute; inset: 0; z-index: 2; display: block; max-width: none; padding: 0; pointer-events: none; }
+.is-live .beat {
+  --edge: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
+  position: absolute; left: var(--edge); right: var(--edge); bottom: 76px;
+  padding: 0; border: 0; border-radius: 0; background: none; gap: 12px;
+  opacity: 0; visibility: hidden; transform: translateY(var(--y, 0px)); will-change: transform, opacity;
+}
+.is-live .beat h3 { font-size: clamp(28px, 7.4vw, 50px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; max-width: 13ch; text-wrap: balance; }
+.is-live .beat p:not(.label) { font-size: 17px; line-height: 1.5; max-width: 38ch; }
+.is-live .stage-hud {
+  --edge: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
+  position: absolute; z-index: 3; left: var(--edge); right: var(--edge); bottom: 22px;
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--mono); font-size: 11px; line-height: 18px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}
+.stage-hud b { font-weight: 500; color: var(--accent, var(--white)); }
+.stage-bar { position: relative; flex: 1; min-width: 20px; height: 1px; background: var(--hairline); }
+.stage-bar i { position: absolute; inset: -0.5px 0; background: var(--accent, var(--white)); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.stage-hud a { color: var(--white); text-decoration: none; padding: 8px 0; margin: -8px 0; }
+.stage-hud a:hover { text-decoration: underline; }
+.stage-hud .tc { display: none; }
+@media (hover: none) { .is-live .beat .hover { display: none; } .is-live .beat .touch { display: inline; } }
+@media (min-width: 560px) { .beats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .is-live .stage-hud { font-size: 12px; } .stage-hud .tc { display: inline; } }
+@media (min-width: 900px) {
+  .stage { padding: 80px 0; }
+  .beats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .is-live .stage-head { padding-top: 80px; }
+  .is-live .stage-pin::after { inset: 0 auto 0 0; width: 56%; height: auto; background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,0)); }
+  .is-live .beat { right: auto; width: 30rem; top: 50%; bottom: auto; gap: 16px; transform: translateY(calc(-50% + var(--y, 0px))); }
+  .is-live .beat p:not(.label) { font-size: 18px; }
+}
+
 /* ---------- Questions ---------- */
 .faqs { border-top: 1px solid var(--hairline); }
 .faqs details { border-bottom: 1px solid var(--hairline); }

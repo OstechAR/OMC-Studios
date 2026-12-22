@@ -335,6 +335,22 @@ if (location.hash.length > 1) {
   if (target) target.scrollIntoView();
 }
 
+/* ---------- The reel: 3D sections driven by scroll (assets/stage.js) ----------
+   The captions are ordinary page content. Only when the browser can draw 3D,
+   and the visitor has not asked for reduced motion, do they become a pinned stage. */
+const stages = $$('[data-stage]');
+if (stages.length) {
+  let can = false;
+  try { can = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { can = false; }
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (can && !calm) {
+    for (const s of stages) { s.classList.add('is-live'); s.style.setProperty('--beats', $$('[data-beat]', s).length); }
+    import('./stage.js')
+      .then((m) => { for (const s of stages) m.mount(s); })
+      .catch(() => { for (const s of stages) s.classList.remove('is-live'); });
+  }
+}
+
 /* ---------- The slate on the home page: three meters and a running timecode ---------- */
 const slate = $('[data-slate]');
 if (slate) {
