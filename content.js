@@ -261,11 +261,10 @@ window.OMC = {
       houses: ['visual', 'sound'], youtube: 'HiAUCtSxsF4', img: 'HiAUCtSxsF4.jpg',
     },
     {
-      id: 'million', wide: true, kind: 'Film', length: '4:46', brand: 'Praxis',
-      title: 'How to grow your money to $1,000,000',
-      text: 'What is left after the bills, and how long it takes compounding to outgrow what you put in.',
-      did: 'Animation, narration, sound and mix',
-      houses: ['visual', 'sound'], youtube: '1De5oRQtirM', img: '1De5oRQtirM.jpg',
+      id: 'annex-1', wide: true, kind: 'Fiction series', length: '11:35', brand: 'Authorized Personnel',
+      title: 'Annex Tapes: Lower Concourse Exploration, Vol. 1 of 2',
+      did: 'Animation, voices, sound design and mix',
+      houses: ['visual', 'sound'], youtube: '5KzG7pa-aJ8', img: '5KzG7pa-aJ8.jpg',
     },
     {
       id: 'banks', wide: true, kind: 'Film', length: '8:07', brand: 'Praxis',
@@ -275,11 +274,36 @@ window.OMC = {
       houses: ['visual', 'sound'], youtube: 'Y_6ziJl_Hgo', img: 'Y_6ziJl_Hgo.jpg',
     },
     {
+      id: 'million', wide: true, kind: 'Film', length: '4:46', brand: 'Praxis',
+      title: 'How to grow your money to $1,000,000',
+      text: 'What is left after the bills, and how long it takes compounding to outgrow what you put in.',
+      did: 'Animation, narration, sound and mix',
+      houses: ['visual', 'sound'], youtube: '1De5oRQtirM', img: '1De5oRQtirM.jpg',
+    },
+    {
+      id: 'annex-2', wide: true, kind: 'Fiction series', length: '8:46', brand: 'Authorized Personnel',
+      title: 'Annex Tapes: Lower Concourse Exploration, Vol. 2 of 2',
+      did: 'Animation, voices, sound design and mix',
+      houses: ['visual', 'sound'], youtube: 'calbGImtwK0', img: 'calbGImtwK0.jpg',
+    },
+    {
+      id: 'ffa-1', wide: true, kind: 'Fiction series', length: '7:53', brand: 'Authorized Personnel',
+      title: 'Found Footage Analysis, Vol. 1',
+      did: 'Animation, narration, sound design and mix',
+      houses: ['visual', 'sound'], youtube: 'ZNsiTC7YIUU', img: 'ZNsiTC7YIUU.jpg',
+    },
+    {
       id: 'paycheque', kind: 'Course lesson', brand: 'Praxis',
       title: 'Your first paycheque, explained',
       text: 'Lesson 1 of a 26-part course built from one kit, about 30 seconds a lesson.',
       did: 'Series kit, animation, narration and mix',
       houses: ['visual', 'sound'], youtube: 'Arl3lsiC-Ec', img: 'Arl3lsiC-Ec.jpg',
+    },
+    {
+      id: 'turbine-bar', kind: 'Fiction Short', brand: 'Authorized Personnel',
+      title: 'The Lachelle Wind Turbine Bar',
+      did: 'Animation, sound design and mix',
+      houses: ['visual', 'sound'], youtube: '8-VA_bTE1Jg', img: '8-VA_bTE1Jg.jpg',
     },
     {
       id: 'vending-math', kind: 'Short', brand: 'Praxis',
@@ -289,6 +313,12 @@ window.OMC = {
       houses: ['visual', 'sound'], youtube: 'hXK69qDDJxc', img: 'hXK69qDDJxc.jpg',
     },
     {
+      id: 'contact', kind: 'Fiction Short', brand: 'Authorized Personnel',
+      title: 'Response: Contact',
+      did: 'Animation, voices, sound design and mix',
+      houses: ['visual', 'sound'], youtube: '3FzJEYcIYCw', img: '3FzJEYcIYCw.jpg',
+    },
+    {
       id: 'avalanche', kind: 'Short', brand: 'Praxis',
       title: 'Debt avalanche: pay off debt faster without earning more',
       text: 'One method, shown as a physical model.',
@@ -296,11 +326,23 @@ window.OMC = {
       houses: ['visual', 'sound'], youtube: 'aNwm2ZJ0gZs', img: 'aNwm2ZJ0gZs.jpg',
     },
     {
+      id: 'sky-high', kind: 'Fiction Short', brand: 'Authorized Personnel',
+      title: 'Sky High Rivers Resort Incident',
+      did: 'Animation, sound design and mix',
+      houses: ['visual', 'sound'], youtube: 'NFpNWDojkqQ', img: 'NFpNWDojkqQ.jpg',
+    },
+    {
       id: 'utilization', kind: 'Short', brand: 'Praxis',
       title: 'Why your credit score drops when you pay on time',
       text: 'Two factors that tell different stories, side by side.',
       did: 'Animation, narration and mix',
       houses: ['visual', 'sound'], youtube: '9qHivQhgQdQ', img: '9qHivQhgQdQ.jpg',
+    },
+    {
+      id: 'dreamscape', kind: 'Fiction Short', brand: 'Authorized Personnel',
+      title: 'Dreamscape Waterpark Resort Exploration',
+      did: 'Animation, sound design and mix',
+      houses: ['visual', 'sound'], youtube: 'V2cUz6D5SzI', img: 'V2cUz6D5SzI.jpg',
     },
     {
       id: 'lending', kind: 'Short', brand: 'Praxis',
@@ -347,6 +389,20 @@ window.OMC = {
       did: 'Tool design and build',
       houses: ['games'], url: 'https://praxis.oakridgepartners.ca/#/calculator',
       poster: { fig: '8%', line: 'became 25% more' },
+    },
+    {
+      id: 'kin-demo-race', wide: true, kind: 'Race simulation', length: '0:51', brand: 'Kinematic',
+      status: 'In development · silent preview',
+      title: 'Kinematic Ballistic Cup: demo race',
+      did: 'Physics simulation, broadcast graphics and automatic cut',
+      houses: ['games'], video: 'kinematic-demo-race.mp4', img: 'kinematic-demo-race.jpg',
+    },
+    {
+      id: 'kin-gap-turret', wide: true, kind: 'Race simulation', length: '1:01', brand: 'Kinematic',
+      status: 'In development · silent preview',
+      title: 'Kinematic Ballistic Cup: gap and turret test',
+      did: 'Physics simulation, broadcast graphics and automatic cut',
+      houses: ['games'], video: 'kinematic-gap-turret.mp4', img: 'kinematic-gap-turret.jpg',
     },
   ],
 

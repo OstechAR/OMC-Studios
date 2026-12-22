@@ -129,6 +129,10 @@ function workPicture(w) {
     return `<div class="${cls}"><button type="button" data-play="${esc(w.youtube)}" data-title="${esc(w.title)}" aria-label="Play: ${esc(w.title)}">
       <img src="assets/work/${esc(w.img)}" alt="" loading="lazy">${PLAY}${w.length ? `<span class="len">${esc(w.length)}</span>` : ''}</button></div>`;
   }
+  if (w.video && w.img) {
+    return `<div class="${cls}"><button type="button" data-video="assets/work/${esc(w.video)}" data-poster="assets/work/${esc(w.img)}" data-title="${esc(w.title)}" aria-label="Play: ${esc(w.title)}">
+      <img src="assets/work/${esc(w.img)}" alt="" loading="lazy">${PLAY}${w.length ? `<span class="len">${esc(w.length)}</span>` : ''}</button></div>`;
+  }
   const p = w.poster || {};
   return `<a class="${cls} poster" href="${esc(w.url || '#')}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
     <span class="fig">${esc(p.fig || '')}</span><span class="line">${esc(p.line || '')}</span><span class="open">Opens live</span></a>`;
@@ -146,7 +150,7 @@ function workCard(w) {
       <p class="label">${esc(w.kind)}${w.brand ? ' · for ' + esc(w.brand) : ''}</p>
       <h3>${esc(w.title)}</h3>
       <p class="did">${esc(w.did || '')}</p>
-      <div class="tags">${tags}</div>
+      <div class="tags">${tags}${w.status ? `<span class="tag state">${esc(w.status)}</span>` : ''}</div>
       ${link}
     </div>
   </article>`;
@@ -171,10 +175,11 @@ function renderWork(slot) {
 
 /* ---------- A house page ---------- */
 function renderHouse(slot, h) {
-  const mine = WORK.filter((w) => (w.houses || []).includes(h.id)).slice(0, h.id === 'games' ? 4 : 6);
+  const all = WORK.filter((w) => (w.houses || []).includes(h.id));
+  const mine = [...all.filter((w) => w.wide).slice(0, h.id === 'games' ? 6 : 3), ...all.filter((w) => !w.wide).slice(0, 3)];
   slot.innerHTML = `
   ${mine.length ? `<section class="section">
-    <div class="section-head row"><div><p class="label">Shipped work</p><h2>Made by ${esc(h.name)}</h2></div><a class="text-link" href="work.html">All work</a></div>
+    <div class="section-head row"><div><p class="label">${mine.some((w) => w.status) ? 'Shipped and in development' : 'Shipped work'}</p><h2>Made by ${esc(h.name)}</h2></div><a class="text-link" href="work.html">All work</a></div>
     ${workGrid(mine)}
   </section>` : ''}
 
@@ -412,6 +417,17 @@ document.addEventListener('click', (e) => {
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     play.replaceWith(frame);
+    return;
+  }
+  const clip = e.target.closest('[data-video]');
+  if (clip) {
+    const v = document.createElement('video');
+    v.src = clip.dataset.video;
+    v.poster = clip.dataset.poster || '';
+    v.setAttribute('aria-label', clip.dataset.title || 'Video');
+    v.controls = true; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+    clip.replaceWith(v);
+    v.focus();
     return;
   }
   const show = e.target.closest('[data-show]');

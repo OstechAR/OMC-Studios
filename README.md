@@ -52,7 +52,17 @@ A video plays in place when the visitor presses play. For something that is
 not a video (an interactive piece, a tool), leave out `youtube` and `img` and
 give it `url: 'https://...'` and `poster: { fig: '$3.40', line: 'caption' }`.
 
-Only list work that is published and that the brand has agreed to show.
+For a clip kept on this site and not on YouTube, save the `.mp4` and a still
+to `assets/work/`, then use `video: 'file.mp4'` in place of `youtube`. Add
+`status: 'In development'` to mark a piece that is not finished; it shows as a
+tag on the card.
+
+The order of the list matters: the home page shows the first three wide
+YouTube films, and each house page shows the first three wide pieces and the
+first three Shorts for that house.
+
+Only list work that is published and final. The one exception is Kinematic,
+whose previews are shown and marked as in development.
 
 ## Add or change a service
 `content.js`, section `houses`, under the house's `services`. Each has a
