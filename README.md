@@ -1,0 +1,78 @@
+# OMC Studio — website
+
+The public site for OMC Studio, the production arm of Oakridge Media Company.
+A static site. No build step: turn on GitHub Pages for this repository and it runs.
+
+```
+index.html          home
+visual.html         OMC Visual
+sound.html          OMC Sound
+games.html          OMC Games
+work.html           shipped work
+process.html        the twelve gates
+about.html          the studio, AI use, scope, contact
+start.html          the brief form
+404.html            shown for addresses that don't exist
+content.js          ALL the detail: houses, services, gates, standards, work, questions
+assets/site.css     the look
+assets/site.js      the engine that builds the detailed sections from content.js
+assets/work/        still images for the work page
+```
+
+Each page holds its own heading and opening paragraph. Everything below that
+is built from `content.js`, so most changes are an edit to that one file.
+
+## Change the contact address or studio name
+`content.js`, section `studio`. The address is used by the brief form, the
+footer and every "Start a project" button. Two pages also carry it in their
+own text as a fallback: search for the old address in `about.html` and the
+other `.html` files and replace it there too.
+
+## Add a piece of work
+1. For a video, save a still image to `assets/work/` (1280 wide for a film,
+   540 wide for a vertical Short).
+2. In `content.js`, section `work`, copy an entry and change it:
+
+```js
+{
+  id: 'short-name', wide: true,          // wide: true for 16:9, leave out for 9:16
+  kind: 'Film', length: '8:07', brand: 'Praxis',
+  title: 'The title',
+  text: 'One sentence on what it is.',
+  did: 'Animation, narration, sound and mix',
+  houses: ['visual', 'sound'],           // which houses made it
+  youtube: 'Y_6ziJl_Hgo',                // the letters after watch?v= or shorts/
+  img: 'Y_6ziJl_Hgo.jpg',                // the file in assets/work/
+},
+```
+
+A video plays in place when the visitor presses play. For something that is
+not a video (an interactive piece, a tool), leave out `youtube` and `img` and
+give it `url: 'https://...'` and `poster: { fig: '$3.40', line: 'caption' }`.
+
+Only list work that is published and that the brand has agreed to show.
+
+## Add or change a service
+`content.js`, section `houses`, under the house's `services`. Each has a
+`title`, a `text` and a `get` list (what the client receives). It appears on
+the house's page and in the home page service menu. No other file needs editing.
+
+## Change a gate
+`content.js`, section `gates`. `client: true` marks a gate the client signs.
+The counts on the home page ("12 gates. You sign 4") follow automatically.
+
+## The brief form
+`start.html` builds an email from what the visitor types and opens it in
+their own email app, addressed to the studio address. Nothing is sent to or
+stored by the site, so there is no server to run and nothing to secure. The
+studio address must be a working inbox before the site is shared.
+
+The choices in the form's drop-downs are in `content.js`, section `brief`.
+
+## Privacy
+The site sets no cookies and loads no analytics. Fonts come from Google
+Fonts. A video only loads from YouTube when the visitor presses play.
+
+## If the site shows "content file didn't load"
+The last edit to `content.js` has a typo: usually a missing comma between
+entries or an unclosed quote. Undo the edit in GitHub's history and retry.

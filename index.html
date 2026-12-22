@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OMC Studio: animation, sound and interactive production</title>
+<meta name="description" content="OMC Studio makes 3D and 2D animation, voice and sound, and interactive pieces. Three houses, one studio office, and a written sign-off at every stage.">
+<meta property="og:title" content="OMC Studio: animation, sound and interactive production">
+<meta property="og:description" content="OMC Studio makes 3D and 2D animation, voice and sound, and interactive pieces. Three houses, one studio office, and a written sign-off at every stage.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="home">
+<!-- The site bar, footer and detailed sections are built by assets/site.js
+     from content.js. To change what the site says, edit content.js. -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" data-bar></header>
+
+<main id="main">
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <p class="label">Animation · Sound · Interactive</p>
+      <h1>Made in three houses. Signed off gate by gate.</h1>
+      <p class="lede">OMC Studio makes animated films, voice and sound, and interactive pieces. It is the production arm of Oakridge Media Company, and it takes commissions.</p>
+      <div class="actions"><a class="btn primary" href="start.html">Start a project</a><a class="btn" href="work.html">See the work</a></div>
+    </div>
+    <div class="slate" data-slate aria-hidden="true">
+      <div class="slate-row"><b>OMC Studio</b><span>Production slate</span></div>
+      <div class="channels">
+        <div class="channel h-visual"><span>Visual</span><div class="meter"></div></div>
+        <div class="channel h-sound"><span>Sound</span><div class="meter"></div></div>
+        <div class="channel h-games"><span>Games</span><div class="meter"></div></div>
+      </div>
+      <div class="slate-row"><span>Gate</span><b>07 / 12 · Timing preview</b></div>
+      <div class="slate-row"><span>Timecode</span><b data-timecode>00:00:18:12</b></div>
+    </div>
+  </section>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><p class="label">The houses</p><h2>Three specialist houses under one roof</h2>
+      <p class="lede">Hire one, or all three. Either way there is one studio office, one schedule and one invoice.</p></div>
+    <div data-render="houses"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head row"><div><p class="label">Shipped work</p><h2>Films we made, start to finish</h2></div><a class="text-link" href="work.html">All work</a></div>
+    <div data-render="work-top"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><p class="label">How a job runs</p><h2><span data-render="gate-count">12</span> gates. You sign <span data-render="signs">4</span> of them.</h2>
+      <p class="lede">Every job moves through the same gates, and work stops at each one until it is approved. You see the piece at brief, at design lock, at the timing preview and at release, so there are no surprises at the end.</p></div>
+    <div data-render="gates"></div>
+    <div class="actions" style="margin-top:28px"><a class="btn" href="process.html">See what happens at each gate</a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><p class="label">What you can commission</p><h2>The service menu</h2></div>
+    <div data-render="menu"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><p class="label">Standards</p><h2>Measured, logged and written down</h2>
+      <p class="lede">The same rules apply to our own films and to yours.</p></div>
+    <div data-render="standards" class="standards-big"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <p class="label">Start a project</p>
+    <h2>Tell us what it has to do.</h2>
+    <p class="lede">A few lines is enough. We reply with questions or a written scope and quote.</p>
+    <div class="actions"><a class="btn primary" href="start.html">Write a brief</a><a class="btn" data-email href="mailto:studio@oakridgepartners.ca">studio@oakridgepartners.ca</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot" data-foot></footer>
+
+<script src="content.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

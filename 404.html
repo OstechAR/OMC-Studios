@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found | OMC Studio</title>
+<meta name="description" content="There is nothing at this address.">
+<meta property="og:title" content="Page not found | OMC Studio">
+<meta property="og:description" content="There is nothing at this address.">
+<meta property="og:type" content="website">
+<!-- This page is shown at any address, so it works out where the site's files are:
+     the domain root on a custom domain, or /repository-name/ on github.io. -->
+<script>document.write('<base href="' + (location.hostname.endsWith('github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/') + '">');</script>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="">
+<!-- The site bar, footer and detailed sections are built by assets/site.js
+     from content.js. To change what the site says, edit content.js. -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" data-bar></header>
+
+<main id="main">
+<div class="wrap notice">
+  <p class="label">404</p>
+  <h1 style="margin-top:12px">There’s nothing at this address.</h1>
+  <p class="lede">It may have moved, or the link may be mistyped.</p>
+  <div class="actions" style="margin-top:28px"><a class="btn primary" href="index.html">Go to the home page</a><a class="btn" href="work.html">See the work</a></div>
+</div>
+</main>
+
+<footer class="foot" data-foot></footer>
+
+<script src="content.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
