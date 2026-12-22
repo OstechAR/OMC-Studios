@@ -20,8 +20,8 @@ window.OMC = {
   },
 
   /* ---------------------------------------------------------------------
-     THE HOUSES — one page each (visual.html, sound.html, games.html).
-     colour: 'visual', 'sound' or 'games' (set in assets/site.css).
+     THE HOUSES — one page each (visual.html, sound.html, interactive.html).
+     colour: 'visual', 'sound' or 'interactive' (set in assets/site.css).
      --------------------------------------------------------------------- */
   houses: [
     {
@@ -154,12 +154,12 @@ window.OMC = {
       ],
     },
     {
-      id: 'games',
-      name: 'OMC Games',
-      kind: 'Interactive and games',
-      line: 'Explanations people move through themselves, and assets ready for a game engine.',
-      intro: 'OMC Games builds interactive pieces for the web, prepares 3D assets for game engines, and cuts trailers. It works from the same sets and assets OMC Visual builds for film.',
-      status: 'Taking briefs for interactive web pieces and game-ready assets. Ask us about full game builds.',
+      id: 'interactive',
+      name: 'OMC Interactive',
+      kind: 'Interactive',
+      line: 'Explanations, simulations and tools that people move through themselves.',
+      intro: 'OMC Interactive builds pieces for the web that the viewer drives: stepped 3D explanations, simulations, calculators and product finders. It works from the same sets and assets OMC Visual builds for film.',
+      status: 'Taking briefs for interactive web pieces, simulations, calculators and product finders.',
       services: [
         {
           title: 'Paced animations',
@@ -177,14 +177,9 @@ window.OMC = {
           get: ['A single web file', 'The formulas documented', 'Tested against worked examples'],
         },
         {
-          title: 'Game-ready assets',
-          text: 'Sets, props and characters prepared for a game engine: sensible polygon counts, clean materials, the scale and pivots an engine expects.',
-          get: ['Assets in the format your engine imports', 'A list of what each asset is licensed for'],
-        },
-        {
-          title: 'Trailers',
-          text: 'A trailer for a game or interactive piece, cut from the piece itself with picture from OMC Visual and sound from OMC Sound.',
-          get: ['Trailer in 16:9 and 9:16', 'Thumbnail'],
+          title: 'Questionnaires and product finders',
+          text: 'A few questions that narrow a long list down to what fits the person answering, with the reasoning shown beside each result.',
+          get: ['A set of web files you host yourself', 'The matching rules written up', 'Answers kept on the viewer’s own device'],
         },
       ],
       method: [
@@ -204,12 +199,11 @@ window.OMC = {
         'What the viewer should understand or be able to do afterwards',
         'Who it is for, and what device they will use',
         'The facts, figures or rules the piece has to get right',
-        'Where it will live: your site, a platform, an engine',
+        'Where it will live: your own site, or inside another page',
       ],
       faqs: [
         ['Can we host the piece on our own site?', 'Yes. Web pieces are delivered as files you host yourself, and they can sit inside one of your pages.'],
-        ['Do you build full games?', 'We build interactive web pieces and prepare assets for engines now. A full game build is a larger job: tell us what you have in mind and we will say plainly whether we are the right studio for it.'],
-        ['Which engines do you prepare assets for?', 'Tell us the engine and its import format in the brief. We confirm the format at design lock, before any assets are built.'],
+        ['Do you build games?', 'Not at the moment. We build interactive pieces for the web: explanations, simulations, calculators and product finders.'],
         ['Will it work on a phone?', 'Yes. Every piece is tested on a phone first, with touch, before it is tested on anything larger.'],
       ],
     },
@@ -363,46 +357,46 @@ window.OMC = {
       title: 'Why is everything so expensive?',
       text: 'A loaf of bread, the chain that makes it, and what happens to the price when something changes. Stepped through in 3D, in a browser.',
       did: 'Interactive design and build',
-      houses: ['games'], url: 'https://praxis.oakridgepartners.ca/#/interactive/pa001',
-      poster: { fig: '$3.40', line: 'It used to be $3.00' },
-    },
-    {
-      id: 'insurance', wide: true, kind: 'Interactive lesson', brand: 'Praxis',
-      title: 'When the paycheque stops, what does insurance actually pay?',
-      text: 'One household, a sudden loss, and which kinds of cover respond.',
-      did: 'Interactive design and build',
-      houses: ['games'], url: 'https://praxis.oakridgepartners.ca/#/interactive/insurance-types',
-      poster: { fig: '$50,000', line: 'a year of income, gone' },
+      houses: ['interactive'], url: 'https://praxis.oakridgepartners.ca/#/interactive/pa001',
+      img: 'praxis-bread.jpg',
     },
     {
       id: 'year', wide: true, kind: 'Simulation', brand: 'Praxis',
       title: 'Can you survive the ups and downs of the year?',
       text: 'Twelve months of decisions, some of which come back months later.',
       did: 'Interactive design and build',
-      houses: ['games'], url: 'https://praxis.oakridgepartners.ca/#/interactive/budget-simulator',
-      poster: { fig: '12', line: 'months, one budget' },
+      houses: ['interactive'], url: 'https://praxis.oakridgepartners.ca/#/interactive/budget-simulator',
+      img: 'praxis-year.jpg',
+    },
+    {
+      id: 'match', wide: true, kind: 'Product finder', brand: 'Oakridge Partners',
+      title: 'Find the financial product that fits, in three questions',
+      text: 'Pick a goal and watch the list narrow before you answer anything else.',
+      did: 'Interactive design and build',
+      houses: ['interactive'], url: 'https://oakridgepartners.ca/',
+      img: 'oakridge-match.jpg',
     },
     {
       id: 'calculator', wide: true, kind: 'Tool', brand: 'Praxis',
       title: 'A calculator that shows where every payment goes',
       text: 'Loans, mortgages, savings and debt payoff, with the working shown.',
       did: 'Tool design and build',
-      houses: ['games'], url: 'https://praxis.oakridgepartners.ca/#/calculator',
-      poster: { fig: '8%', line: 'became 25% more' },
+      houses: ['interactive'], url: 'https://praxis.oakridgepartners.ca/#/calculator',
+      img: 'praxis-calculator.jpg',
     },
     {
       id: 'kin-demo-race', wide: true, kind: 'Race simulation', length: '0:51', brand: 'Kinematic',
       status: 'In development · silent preview',
       title: 'Kinematic Ballistic Cup: demo race',
       did: 'Physics simulation, broadcast graphics and automatic cut',
-      houses: ['games'], video: 'kinematic-demo-race.mp4', img: 'kinematic-demo-race.jpg',
+      houses: ['interactive'], video: 'kinematic-demo-race.mp4', img: 'kinematic-demo-race.jpg',
     },
     {
       id: 'kin-gap-turret', wide: true, kind: 'Race simulation', length: '1:01', brand: 'Kinematic',
       status: 'In development · silent preview',
       title: 'Kinematic Ballistic Cup: gap and turret test',
       did: 'Physics simulation, broadcast graphics and automatic cut',
-      houses: ['games'], video: 'kinematic-gap-turret.mp4', img: 'kinematic-gap-turret.jpg',
+      houses: ['interactive'], video: 'kinematic-gap-turret.mp4', img: 'kinematic-gap-turret.jpg',
     },
   ],
 
@@ -426,9 +420,9 @@ window.OMC = {
     kinds: [
       'Animated explainer', 'Short-form series', 'Product or concept visuals', 'Device or tape look',
       'Thumbnails or packaging', 'Voiceover', 'Sound design and mix', 'Interactive web piece',
-      'Calculator or tool', 'Game-ready assets', 'Trailer', 'Something else',
+      'Calculator or tool', 'Questionnaire or product finder', 'Something else',
     ],
     lengths: ['Under 1 minute', '1 to 3 minutes', '3 to 10 minutes', 'Over 10 minutes', 'A series', 'Not a timed piece'],
-    places: ['YouTube', 'Shorts, Reels or TikTok', 'Our website', 'A presentation or event', 'Inside a product or app', 'A game engine', 'Somewhere else'],
+    places: ['YouTube', 'Shorts, Reels or TikTok', 'Our website', 'A presentation or event', 'Inside a product or app', 'Somewhere else'],
   },
 };

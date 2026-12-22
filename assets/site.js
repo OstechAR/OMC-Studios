@@ -22,16 +22,16 @@ const house = (id) => HOUSES.find((h) => h.id === id);
 const PAGE = document.body.dataset.page || '';
 
 /* The mark: a frame holding three bars, one per house. */
-const MARK = '<svg class="mark" viewBox="0 0 32 24" aria-hidden="true"><rect x="1" y="1" width="30" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="10" width="4" height="8" rx="1" class="m-visual"/><rect x="14" y="6" width="4" height="12" rx="1" class="m-sound"/><rect x="21" y="12" width="4" height="6" rx="1" class="m-games"/></svg>';
+const MARK = '<svg class="mark" viewBox="0 0 32 24" aria-hidden="true"><rect x="1" y="1" width="30" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="10" width="4" height="8" rx="1" class="m-visual"/><rect x="14" y="6" width="4" height="12" rx="1" class="m-sound"/><rect x="21" y="12" width="4" height="6" rx="1" class="m-interactive"/></svg>';
 
 /* Simple line icons, one per house. */
 const ICONS = {
   visual: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/></svg>',
   sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
-  games: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l13 7-6 2-2 6z"/></svg>',
+  interactive: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l13 7-6 2-2 6z"/></svg>',
   office: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>',
 };
-const LEADS = { office: 'Studio office', you: 'You, with the studio office', visual: (house('visual') || {}).name || 'Visual', sound: (house('sound') || {}).name || 'Sound', games: (house('games') || {}).name || 'Games' };
+const LEADS = { office: 'Studio office', you: 'You, with the studio office', visual: (house('visual') || {}).name || 'Visual', sound: (house('sound') || {}).name || 'Sound', interactive: (house('interactive') || {}).name || 'Interactive' };
 
 /* ---------- Site bar and footer ---------- */
 const NAV = [
@@ -133,6 +133,10 @@ function workPicture(w) {
     return `<div class="${cls}"><button type="button" data-video="assets/work/${esc(w.video)}" data-poster="assets/work/${esc(w.img)}" data-title="${esc(w.title)}" aria-label="Play: ${esc(w.title)}">
       <img src="assets/work/${esc(w.img)}" alt="" loading="lazy">${PLAY}${w.length ? `<span class="len">${esc(w.length)}</span>` : ''}</button></div>`;
   }
+  if (w.url && w.img) {
+    return `<a class="${cls} live" href="${esc(w.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+      <img src="assets/work/${esc(w.img)}" alt="" loading="lazy"><span class="open">Opens live</span></a>`;
+  }
   const p = w.poster || {};
   return `<a class="${cls} poster" href="${esc(w.url || '#')}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
     <span class="fig">${esc(p.fig || '')}</span><span class="line">${esc(p.line || '')}</span><span class="open">Opens live</span></a>`;
@@ -176,7 +180,7 @@ function renderWork(slot) {
 /* ---------- A house page ---------- */
 function renderHouse(slot, h) {
   const all = WORK.filter((w) => (w.houses || []).includes(h.id));
-  const mine = [...all.filter((w) => w.wide).slice(0, h.id === 'games' ? 6 : 3), ...all.filter((w) => !w.wide).slice(0, 3)];
+  const mine = [...all.filter((w) => w.wide).slice(0, h.id === 'interactive' ? 6 : 3), ...all.filter((w) => !w.wide).slice(0, 3)];
   slot.innerHTML = `
   ${mine.length ? `<section class="section">
     <div class="section-head row"><div><p class="label">${mine.some((w) => w.status) ? 'Shipped and in development' : 'Shipped work'}</p><h2>Made by ${esc(h.name)}</h2></div><a class="text-link" href="work.html">All work</a></div>

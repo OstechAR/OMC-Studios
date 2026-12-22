@@ -7,7 +7,7 @@
      look       the clay coins become finished gold as the light moves
      sound      bars rise and a playhead passes over them
      master     a ceiling comes down and the bars are levelled to it
-     games      blocks fly in to make a cursor that follows the pointer
+     interact   blocks fly in to make a cursor that follows the pointer
      evaporate  the blocks turn to dust and the floor falls away
 
    A page can use any run of these, in this order. Nothing here is video:
@@ -15,8 +15,8 @@
    served from this site. */
 import * as THREE from './vendor/three.min.js';
 
-const COLOR = { visual: 0xF2B544, sound: 0x4C9DFF, games: 0x5FD68B, gold: 0xD4AF37, white: 0xF5F7FA };
-const HOUSE = { generate: 'visual', build: 'visual', look: 'visual', sound: 'sound', master: 'sound', games: 'games', evaporate: 'games' };
+const COLOR = { visual: 0xF2B544, sound: 0x4C9DFF, interactive: 0x5FD68B, gold: 0xD4AF37, white: 0xF5F7FA };
+const HOUSE = { generate: 'visual', build: 'visual', look: 'visual', sound: 'sound', master: 'sound', interact: 'interactive', evaporate: 'interactive' };
 // Where the camera sits, and what it looks at, in each chapter.
 const POSE = {
   generate:  { pos: [0, 2.3, 11.5],   look: [0, 2.3, 0] },
@@ -24,7 +24,7 @@ const POSE = {
   look:      { pos: [-5.6, 2.3, 9.4], look: [2.0, 1.3, 0] },
   sound:     { pos: [-1.3, 4.6, 12.6], look: [-1.3, 1.0, 0] },
   master:    { pos: [-4.4, 3.1, 12.2], look: [-1.5, 1.1, 0] },
-  games:     { pos: [0, 2.9, 11],     look: [0, 2.9, 0] },
+  interact:  { pos: [0, 2.9, 11],     look: [0, 2.9, 0] },
   evaporate: { pos: [0, 3.6, 12.5],   look: [0, 3.6, 0] },
 };
 
@@ -217,7 +217,7 @@ export function mount(section) {
   }
 
   /* ----- The floor: a grid of tiles that is laid from the middle outward ----- */
-  const floorFrom = Math.min(...['build', 'look', 'sound', 'master', 'games'].filter(has).map((n) => at[n]), Infinity);
+  const floorFrom = Math.min(...['build', 'look', 'sound', 'master', 'interact'].filter(has).map((n) => at[n]), Infinity);
   let tiles; const TILE = 13;
   if (floorFrom < Infinity) {
     tiles = instanced(new THREE.BoxGeometry(0.95, 0.1, 0.95), new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.62, metalness: 0.2, envMapIntensity: 0.22 }), TILE * TILE);
@@ -252,9 +252,9 @@ export function mount(section) {
     ceiling = glow(COLOR.visual, COLS * PITCH + 0.6, 0.02, 2.7); ceiling.position.y = CEIL + 0.1; scene.add(ceiling);
   }
 
-  /* ----- Games: blocks that make a cursor, and the dust they turn into ----- */
+  /* ----- Interactive: blocks that make a cursor, and the dust they turn into ----- */
   let cubes, cubeData = [], vapour, cubeGroup;
-  if (has('games')) {
+  if (has('interact')) {
     const art = ['X.......', 'XX......', 'XXX.....', 'XXXX....', 'XXXXX...', 'XXXXXX..', 'XXXXXXX.', 'XXXX....', 'XX.XX...', 'X..XX...', '....XX..'];
     const S = 0.42, rows = art.length;
     art.forEach((line, r) => [...line].forEach((ch, c) => {
@@ -416,7 +416,7 @@ export function mount(section) {
     }
 
     if (cubes) {
-      const g = T('games'), e = T('evaporate'), now = performance.now() / 1000;
+      const g = T('interact'), e = T('evaporate'), now = performance.now() / 1000;
       // With no pointer on the page (or a touch screen), the cursor wanders by itself.
       if (now - pointer.last > 2.5) { pointer.tx = Math.sin(time * 0.7) * 0.5 + 0.25; pointer.ty = Math.sin(time * 0.9) * 0.35; }
       pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 5); pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 5);

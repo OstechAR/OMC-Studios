@@ -7,7 +7,7 @@ A static site. No build step: turn on GitHub Pages for this repository and it ru
 index.html          home
 visual.html         OMC Visual
 sound.html          OMC Sound
-games.html          OMC Games
+interactive.html    OMC Interactive (games.html only forwards to it)
 work.html           shipped work
 process.html        the twelve gates
 about.html          the studio, AI use, scope, contact
@@ -49,8 +49,10 @@ other `.html` files and replace it there too.
 ```
 
 A video plays in place when the visitor presses play. For something that is
-not a video (an interactive piece, a tool), leave out `youtube` and `img` and
-give it `url: 'https://...'` and `poster: { fig: '$3.40', line: 'caption' }`.
+not a video (an interactive piece, a tool), leave out `youtube` and give it
+`url: 'https://...'` and `img: 'a-screenshot.jpg'` (1280 by 720). The card then
+opens the live piece. Without a screenshot, `poster: { fig: '$3.40', line:
+'caption' }` shows a figure in its place.
 
 For a clip kept on this site and not on YouTube, save the `.mp4` and a still
 to `assets/work/`, then use `video: 'file.mp4'` in place of `youtube`. Add
@@ -88,7 +90,7 @@ drawn live in the browser by `assets/stage.js`; none of it is video.
 - **Change a caption:** edit the text inside the matching
   `<article class="beat" data-beat="...">` in the page's `.html` file.
 - **Change which shots a page shows:** add or remove a whole `<article>`.
-  The shots are `generate`, `build`, `look`, `sound`, `master`, `games`,
+  The shots are `generate`, `build`, `look`, `sound`, `master`, `interact`,
   `evaporate`, and a page can use any run of them in that order.
 - **Change colours, speed or shapes:** `assets/stage.js`. The camera position
   for each shot is the `POSE` list at the top.
