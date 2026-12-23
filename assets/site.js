@@ -289,7 +289,8 @@ function renderBrief(slot) {
   </form>`;
 
   const form = $('form', slot);
-  const val = (n) => (form.elements[n] ? String(form.elements[n].value || '').trim() : '');
+  // namedItem, not elements[n]: a field called "length" would otherwise read the collection's own length.
+  const val = (n) => { const f = form.elements.namedItem(n); return f ? String(f.value || '').trim() : ''; };
   const compose = () => {
     const houses = $$('input[name=house]:checked', form).map((i) => i.value);
     const rows = [

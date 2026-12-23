@@ -106,6 +106,14 @@ studio address must be a working inbox before the site is shared.
 
 The choices in the form's drop-downs are in `content.js`, section `brief`.
 
+## If the site moves to its own domain
+
+Each page's `<head>` names the site's full address in three places
+(`og:url`, `og:image` and the canonical link), and `sitemap.xml` lists every
+page by its full address. Replace `https://ostechar.github.io/OMC-Studios/`
+with the new address in the `.html` files and in `sitemap.xml`.
+`assets/share.png` is the picture shown when a link to the site is shared.
+
 ## Privacy
 The site sets no cookies and loads no analytics. Fonts come from Google
 Fonts. The 3D library is served from this site, not from another company. A video only loads from YouTube when the visitor presses play.
