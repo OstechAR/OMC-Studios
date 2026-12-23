@@ -72,7 +72,7 @@ h3 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01e
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---------- Site bar ---------- */
-.bar { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hairline); }
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hairline); }
 .bar-inner { display: flex; align-items: center; gap: 12px; min-height: 60px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; flex: none; }
 .brand b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
