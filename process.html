@@ -16,10 +16,12 @@
 <link rel="canonical" href="https://ostechar.github.io/OMC-Studios/process.html">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<!-- The header and most sections are filled in by the scripts at the end of the page.
+     Hold the first paint until they have run, so nothing jumps. Shows anyway after 3 seconds. -->
+<script>(function(r){r.classList.add('building');var show=function(){r.classList.remove('building')};window.pageBuilt=show;document.addEventListener('DOMContentLoaded',function(){if(!window.pageWaits)show()});setTimeout(show,3000)})(document.documentElement)</script>
 </head>
 <body data-page="process">
 <!-- The site bar, footer and detailed sections are built by assets/site.js

@@ -126,16 +126,16 @@ const PLAY = '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" wid
 function workPicture(w) {
   const cls = 'frame' + (w.wide ? ' wide' : '');
   if (w.youtube && w.img) {
-    return `<div class="${cls}"><button type="button" data-play="${esc(w.youtube)}" data-title="${esc(w.title)}" aria-label="Play: ${esc(w.title)}">
-      <img src="assets/work/${esc(w.img)}" alt="" loading="lazy">${PLAY}${w.length ? `<span class="len">${esc(w.length)}</span>` : ''}</button></div>`;
+    return `<div class="${cls}"><button type="button" data-play="${esc(w.youtube)}" data-title="${esc(w.title)}" aria-label="Play: ${esc(w.title)}${w.length ? ', ' + esc(w.length) : ''}">
+      <img src="assets/work/${esc(w.img)}" alt="" loading="lazy" decoding="async">${PLAY}${w.length ? `<span class="len">${esc(w.length)}</span>` : ''}</button></div>`;
   }
   if (w.video && w.img) {
-    return `<div class="${cls}"><button type="button" data-video="assets/work/${esc(w.video)}" data-poster="assets/work/${esc(w.img)}" data-title="${esc(w.title)}" aria-label="Play: ${esc(w.title)}">
-      <img src="assets/work/${esc(w.img)}" alt="" loading="lazy">${PLAY}${w.length ? `<span class="len">${esc(w.length)}</span>` : ''}</button></div>`;
+    return `<div class="${cls}"><button type="button" data-video="assets/work/${esc(w.video)}" data-poster="assets/work/${esc(w.img)}" data-title="${esc(w.title)}" aria-label="Play: ${esc(w.title)}${w.length ? ', ' + esc(w.length) : ''}">
+      <img src="assets/work/${esc(w.img)}" alt="" loading="lazy" decoding="async">${PLAY}${w.length ? `<span class="len">${esc(w.length)}</span>` : ''}</button></div>`;
   }
   if (w.url && w.img) {
     return `<a class="${cls} live" href="${esc(w.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-      <img src="assets/work/${esc(w.img)}" alt="" loading="lazy"><span class="open">Opens live</span></a>`;
+      <img src="assets/work/${esc(w.img)}" alt="" loading="lazy" decoding="async"><span class="open">Opens live</span></a>`;
   }
   const p = w.poster || {};
   return `<a class="${cls} poster" href="${esc(w.url || '#')}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
@@ -175,6 +175,8 @@ function renderWork(slot) {
   const chips = [['all', 'All work'], ...HOUSES.filter((h) => WORK.some((w) => (w.houses || []).includes(h.id))).map((h) => [h.id, h.name])]
     .map(([k, label]) => `<button type="button" data-show="${esc(k)}" aria-pressed="${k === on}">${esc(label)}</button>`).join('');
   slot.innerHTML = `<div class="filters" role="group" aria-label="Show work by house">${chips}</div>${workGrid(list)}`;
+  // The first row is on screen as the page opens: fetch it straight away, not lazily.
+  $$('img[loading="lazy"]', slot).slice(0, 3).forEach((img, i) => { img.loading = 'eager'; if (!i) img.fetchPriority = 'high'; });
 }
 
 /* ---------- A house page ---------- */
@@ -381,9 +383,25 @@ if (stages.length) {
   const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (can && !calm) {
     for (const s of stages) { s.classList.add('is-live'); s.style.setProperty('--beats', $$('[data-beat]', s).length); }
-    import('./stage.js')
-      .then((m) => { for (const s of stages) m.mount(s); })
-      .catch(() => { for (const s of stages) s.classList.remove('is-live'); });
+    // The 3D library is the heaviest file on the site. Fetch it only once the page
+    // itself has finished loading, and only when a reel is within one screen of view.
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      import('./stage.js')
+        .then((m) => { for (const s of stages) m.mount(s); })
+        .catch(() => { for (const s of stages) s.classList.remove('is-live'); });
+    };
+    const watch = () => {
+      if (!('IntersectionObserver' in window)) { start(); return; }
+      const near = new IntersectionObserver((entries) => {
+        if (entries.some((en) => en.isIntersecting)) { near.disconnect(); start(); }
+      }, { rootMargin: '100% 0px' });
+      for (const s of stages) near.observe(s);
+    };
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(watch, { timeout: 1500 }) : setTimeout(watch, 200));
+    if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
   }
 }
 
@@ -443,3 +461,17 @@ document.addEventListener('click', (e) => {
   }
 });
 })();
+
+/* A video starts sooner if the browser has already reached YouTube. Do that the
+   moment a play button is pointed at, touched or focused, and only then. */
+let warmed = false;
+function warmVideo(e) {
+  if (warmed || !e.target.closest || !e.target.closest('[data-play]')) return;
+  warmed = true;
+  for (const host of ['https://www.youtube-nocookie.com', 'https://i.ytimg.com']) {
+    const link = document.createElement('link');
+    link.rel = 'preconnect'; link.href = host;
+    document.head.appendChild(link);
+  }
+}
+for (const type of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(type, warmVideo, { passive: true });

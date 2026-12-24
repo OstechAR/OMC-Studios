@@ -31,8 +31,9 @@ own text as a fallback: search for the old address in `about.html` and the
 other `.html` files and replace it there too.
 
 ## Add a piece of work
-1. For a video, save a still image to `assets/work/` (1280 wide for a film,
-   540 wide for a vertical Short).
+1. For a video, save a still image to `assets/work/` as a WebP file: 960 wide
+   for a film, 540 wide for a vertical Short. WebP keeps the page light; a
+   `.jpg` or `.png` also works, it is just several times larger.
 2. In `content.js`, section `work`, copy an entry and change it:
 
 ```js
@@ -44,13 +45,13 @@ other `.html` files and replace it there too.
   did: 'Animation, narration, sound and mix',
   houses: ['visual', 'sound'],           // which houses made it
   youtube: 'Y_6ziJl_Hgo',                // the letters after watch?v= or shorts/
-  img: 'Y_6ziJl_Hgo.jpg',                // the file in assets/work/
+  img: 'Y_6ziJl_Hgo.webp',               // the file in assets/work/
 },
 ```
 
 A video plays in place when the visitor presses play. For something that is
 not a video (an interactive piece, a tool), leave out `youtube` and give it
-`url: 'https://...'` and `img: 'a-screenshot.jpg'` (1280 by 720). The card then
+`url: 'https://...'` and `img: 'a-screenshot.webp'` (960 by 540). The card then
 opens the live piece. Without a screenshot, `poster: { fig: '$3.40', line:
 'caption' }` shows a figure in its place.
 
@@ -97,6 +98,35 @@ drawn live in the browser by `assets/stage.js`; none of it is video.
 
 Browsers that cannot draw 3D, and visitors whose device is set to reduce
 motion, see the captions as a plain row of cards instead.
+
+The reel is fetched only when it is needed: after the page has loaded, and
+once a reel is within one screen of what the visitor is looking at.
+
+`assets/vendor/three.min.js` is not the whole three.js library. It is a
+cut-down copy (version 0.188) that holds only the parts `assets/stage.js`
+uses, which makes it about a quarter smaller. If `stage.js` starts using
+another part of three.js (anything written `THREE.Something` that it did not
+use before), the reel will stop with "is not a constructor" until the copy is
+rebuilt. To rebuild it, in an empty folder, with Node.js installed:
+
+```bash
+npm install esbuild three@0.188.0
+```
+
+```bash
+echo "export { $(grep -o 'THREE\.[A-Za-z0-9_]*' /path/to/assets/stage.js | sort -u | sed 's/THREE\.//' | paste -sd, -) } from 'three';" > entry.js
+```
+
+```bash
+npx esbuild entry.js --bundle --minify --format=esm --target=es2020 --legal-comments=inline --outfile=three.min.js
+```
+
+Then copy the new `three.min.js` over `assets/vendor/three.min.js`.
+
+## Fonts
+Geist and Geist Mono are served from `assets/fonts/`, not from Google, so a
+page does not wait on another address before it can show text, and no visitor
+data goes to a font service. Their licence is `assets/fonts/LICENSE.txt`.
 
 ## The brief form
 `start.html` builds an email from what the visitor types and opens it in
