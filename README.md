@@ -91,8 +91,12 @@ drawn live in the browser by `assets/stage.js`; none of it is video.
 - **Change a caption:** edit the text inside the matching
   `<article class="beat" data-beat="...">` in the page's `.html` file.
 - **Change which shots a page shows:** add or remove a whole `<article>`.
-  The shots are `generate`, `build`, `look`, `sound`, `master`, `interact`,
-  `evaporate`, and a page can use any run of them in that order.
+  The shots are `generate`, `build`, `look`, `drift`, `sound`, `master`,
+  `interact`, `evaporate`, and a page can use any run of them in that order.
+- `drift` is the car. It is drawn from a few curves in `assets/stage.js`
+  (look for `carShell`), so there is no model file. Where `drift` is a page's
+  last shot the car comes to rest in view; otherwise it drives off past the
+  camera.
 - **Change colours, speed or shapes:** `assets/stage.js`. The camera position
   for each shot is the `POSE` list at the top.
 
@@ -101,6 +105,28 @@ motion, see the captions as a plain row of cards instead.
 
 The reel is fetched only when it is needed: after the page has loaded, and
 once a reel is within one screen of what the visitor is looking at.
+
+The reel keeps itself smooth on whatever it is shown on. It starts at a
+picture size the screen can afford (a 4K monitor is not drawn at full 4K),
+times its frames, and steps down to a lighter picture if they run slow:
+fewer pixels first, then smaller shadows, then none. The levels are the
+`LEVELS` list in `assets/stage.js`. It also builds everything before its
+first frame, so a shot does not stutter the first time it appears, and it
+carries on if a phone drops the page's graphics while it is in the
+background.
+
+## Motion between and within pages
+- Links, buttons and cards fade when pointed at, and buttons give slightly
+  when pressed. Moving from one page to the next cross-fades in browsers
+  that support it. All of it is in the "Motion" block at the end of
+  `assets/site.css`, and all of it is off for visitors whose device is set
+  to reduce motion.
+- A page starts loading the moment a link to it is pointed at or pressed
+  (the last lines of `assets/site.js`), so it opens at once. Only this
+  site's own pages are fetched this way.
+- Each page ends with `<i id="built" hidden></i>` and names it in a
+  `<link rel="expect">` line in its `<head>`. Together they hold the
+  cross-fade until the page is built. A new page needs both lines.
 
 `assets/vendor/three.min.js` is not the whole three.js library. It is a
 cut-down copy (version 0.188) that holds only the parts `assets/stage.js`

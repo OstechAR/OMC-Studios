@@ -390,7 +390,7 @@ if (stages.length) {
       if (started) return;
       started = true;
       import('./stage.js')
-        .then((m) => { for (const s of stages) m.mount(s); })
+        .then((m) => Promise.all(stages.map((s) => m.mount(s))))
         .catch(() => { for (const s of stages) s.classList.remove('is-live'); });
     };
     const watch = () => {
@@ -418,7 +418,7 @@ if (slate) {
     for (const m of meters) {
       m.level = Math.max(3, Math.min(22, m.level + (Math.random() - 0.5) * 7));
       m.peak = Math.max(m.peak - 0.4, m.level);
-      m.cells.forEach((c, i) => { c.className = i < m.level ? 'on' : i === Math.round(m.peak) ? 'peak' : ''; });
+      m.cells.forEach((c, i) => { const cls = i < m.level ? 'on' : i === Math.round(m.peak) ? 'peak' : ''; if (c.className !== cls) c.className = cls; });
     }
     if (tc) {
       const f = frame % 24, s = Math.floor(frame / 24) % 60, mm = Math.floor(frame / 1440) % 60;
@@ -427,7 +427,9 @@ if (slate) {
   };
   draw();
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!still) setInterval(() => { if (!document.hidden) { frame += 3; draw(); } }, 125);
+  let seen = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { seen = en.isIntersecting; }).observe(slate);
+  if (!still) setInterval(() => { if (seen && !document.hidden) { frame += 3; draw(); } }, 125);
 }
 
 /* ---------- Clicks: play a film in place, filter the work ---------- */
@@ -475,3 +477,15 @@ function warmVideo(e) {
   }
 }
 for (const type of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(type, warmVideo, { passive: true });
+
+/* The next page starts loading the moment a link to it is pointed at or pressed, so it
+   opens at once. Only this site's own pages, and only in browsers that offer it. */
+if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+  const rules = document.createElement('script');
+  rules.type = 'speculationrules';
+  rules.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: new URL('.', location.href).pathname + '*' }, { not: { selector_matches: '[target], [download]' } }] }, eagerness: 'moderate' }] });
+  document.head.appendChild(rules);
+}
+
+/* The page is built: let it be shown (see the line in each page's <head>). */
+if (window.pageBuilt && !window.pageWaits) window.pageBuilt();

@@ -19,6 +19,7 @@
 <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="expect" href="#built" blocking="render">
 <!-- The header and most sections are filled in by the scripts at the end of the page.
      Hold the first paint until they have run, so nothing jumps. Shows anyway after 3 seconds. -->
 <script>(function(r){r.classList.add('building');var show=function(){r.classList.remove('building')};window.pageBuilt=show;document.addEventListener('DOMContentLoaded',function(){if(!window.pageWaits)show()});setTimeout(show,3000)})(document.documentElement)</script>
@@ -84,19 +85,24 @@
           <h3>Lit.</h3>
           <p class="more">Materials and light are finished on one shot before the full render.</p>
         </article>
+        <article class="beat h-visual" data-beat="drift">
+          <p class="label">04 · OMC Visual</p>
+          <h3>Animated.</h3>
+          <p class="more">Whatever moves, a car, a camera or a character, is animated and timed before the render.</p>
+        </article>
         <article class="beat h-sound" data-beat="sound">
-          <p class="label">04 · OMC Sound</p>
+          <p class="label">05 · OMC Sound</p>
           <h3>Heard.</h3>
           <p class="more">Voice, effects and music are placed to the frame.</p>
         </article>
         <article class="beat h-interactive" data-beat="interact">
-          <p class="label">05 · OMC Interactive</p>
+          <p class="label">06 · OMC Interactive</p>
           <h3>Explored.</h3>
           <p class="more">The same assets become something people can move through themselves.</p>
           <p class="cue">Move your pointer</p>
         </article>
         <article class="beat h-interactive" data-beat="evaporate">
-          <p class="label">06 · OMC Interactive</p>
+          <p class="label">07 · OMC Interactive</p>
           <h3>Delivered.</h3>
           <p class="more">You receive the master, the delivery file and the licence log.</p>
         </article>
@@ -134,5 +140,6 @@
 
 <script src="content.js"></script>
 <script src="assets/site.js"></script>
+<i id="built" hidden></i>
 </body>
 </html>
