@@ -119,7 +119,54 @@
   </div>
 </section>
 
-<section class="section">
+<section class="stage city" id="city" data-city aria-label="A city, built as you scroll">
+  <div class="wrap section-head stage-head">
+    <p class="label">Environment study</p>
+    <h2>A city, built as you scroll</h2>
+    <p class="lede">Drawn live in your browser: every tower, crane, truck and lit window. None of it is video.</p>
+  </div>
+  <picture class="city-still">
+    <source media="(max-width: 719px)" srcset="assets/art/city-tall.webp" type="image/webp" width="800" height="1100">
+    <source srcset="assets/art/city-wide.webp" type="image/webp" width="1600" height="840">
+    <img src="assets/art/city-wide.jpg" alt="A street between tall white towers at night, their windows lit gold, with a blue line down the middle of the road." loading="lazy" decoding="async" width="1600" height="840">
+  </picture>
+  <div class="stage-track">
+    <div class="stage-pin">
+      <div class="stage-canvas" data-city-canvas aria-hidden="true"></div>
+      <div class="beats">
+        <article class="beat h-visual" data-beat="plan">
+          <p class="label">01 · The plan</p>
+          <h3>Surveyed.</h3>
+          <p class="more">Every world starts as lines on an empty floor: where things stand, and where the camera goes.</p>
+        </article>
+        <article class="beat h-visual" data-beat="crew">
+          <p class="label">02 · The crew</p>
+          <h3>Crewed.</h3>
+          <p class="more">Trucks roll in, crews gather and the cranes go up, one site at a time.</p>
+        </article>
+        <article class="beat h-visual" data-beat="raise">
+          <p class="label">03 · The build</p>
+          <h3>Raised.</h3>
+          <p class="more">Frames rise floor by floor, and the white walls follow them up.</p>
+        </article>
+        <article class="beat h-visual" data-beat="light">
+          <p class="label">04 · The light</p>
+          <h3>Switched on.</h3>
+          <p class="more">The cranes leave. Rooms, shop fronts and street lamps come on a few at a time.</p>
+        </article>
+        <article class="beat h-visual" data-beat="live">
+          <p class="label">05 · The life</p>
+          <h3>Lived in.</h3>
+          <p class="more">Traffic and people come last. Now it is a place, seen from the street.</p>
+          <p class="cue">Move your pointer to look around</p>
+        </article>
+      </div>
+      <p class="stage-hud"><b data-stage-shot aria-hidden="true"></b><span class="stage-bar" aria-hidden="true"><i></i></span><span class="tc" data-stage-tc aria-hidden="true"></span><a href="#after-city">Skip the build ↓</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="after-city">
   <div class="wrap">
     <div class="section-head row"><div><p class="label">How a job runs</p><h2>You sign <span data-render="signs">4</span> times</h2></div><a class="text-link" href="process.html">How a job runs</a></div>
     <div data-render="sign-row"></div>

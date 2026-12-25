@@ -405,6 +405,28 @@ if (stages.length) {
   }
 }
 
+/* ---------- The city: a second stage, on which a city is built by scrolling (assets/city.js) ----------
+   Set up like the reel: the captions and a still picture are ordinary page content,
+   and only become a pinned 3D stage when the browser can draw one and motion is welcome. */
+const cities = $$('[data-city]');
+if (cities.length && 'IntersectionObserver' in window) {
+  let can = false;
+  try { can = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { can = false; }
+  if (can && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    for (const c of cities) { c.classList.add('is-live'); c.style.setProperty('--beats', $$('[data-beat]', c).length); }
+    const near = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (!en.isIntersecting) continue;
+        near.unobserve(en.target);
+        import('./city.js').then((m) => m.mount(en.target)).catch(() => en.target.classList.remove('is-live'));
+      }
+    }, { rootMargin: '100% 0px' });
+    const watch = () => { for (const c of cities) near.observe(c); };
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(watch, { timeout: 1500 }) : setTimeout(watch, 200));
+    if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+  }
+}
+
 /* ---------- The slate on the home page: three meters and a running timecode ---------- */
 const slate = $('[data-slate]');
 if (slate) {

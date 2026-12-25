@@ -17,7 +17,9 @@ content.js          ALL the detail: houses, services, gates, standards, work, qu
 assets/site.css     the look
 assets/site.js      the engine that builds the detailed sections from content.js
 assets/stage.js     the reel: the 3D sections that move as you scroll
-assets/vendor/      three.js, the 3D library the reel uses (served from this site)
+assets/city.js      the city on the home page, built as the visitor scrolls
+assets/vendor/      three.js, the 3D library the reel and the city use (served from this site)
+assets/art/         drawn pieces: the footer skyline and stills of the city
 assets/work/        still images for the work page
 ```
 
@@ -118,6 +120,36 @@ first frame, so a shot does not stutter the first time it appears, and it
 carries on if a phone drops the page's graphics while it is in the
 background.
 
+## The city (built as the visitor scrolls)
+Below the three houses on the home page is a second 3D stage: an empty floor
+is surveyed, crews and cranes arrive, towers go up, the lights come on, and
+traffic and people fill the street. It is drawn live by `assets/city.js`;
+none of it is video, and there are no model files.
+
+- **Change the words:** in `index.html`, find `data-city`. Each
+  `<article class="beat" data-beat="...">` is one stage (`plan`, `crew`,
+  `raise`, `light`, `live`). Keep the `data-beat` names and their order.
+- **Change what happens when:** the `STORY` list near the top of
+  `assets/city.js` says which stretch of the scroll switches each thing on
+  (survey lines, trucks, crews, cranes, towers, paving, lamps, windows,
+  traffic, people). Sizes and speeds are the constants above it.
+- **Change the look:** colours are at the top of each shader in
+  `assets/city.js` (`GOLD`, `BLUE`, `GREEN`). Vehicles are described in
+  `FLEET`; the layout of the blocks is in `plan()`.
+- It loads and keeps itself smooth the same way the reel does, and it only
+  draws while it is on screen.
+- Visitors without 3D, or whose device is set to reduce motion, get a still
+  picture and the five captions as cards. The stills are
+  `assets/art/city-wide.webp`, `city-wide.jpg` and `city-tall.webp`. If the
+  city's look changes, they should be taken again from the last stage.
+
+## Drawn pieces around the site
+- A line-drawn skyline stands on the footer of every page. It is one file,
+  `assets/art/skyline.svg`, placed by the `.foot::before` rule in
+  `assets/site.css`. Remove that rule to take it away.
+- The Visual page ends with four stills from the city build
+  (`assets/art/build-*.webp`), under "One scene, from plan to place".
+
 ## Motion between and within pages
 - Links, buttons and cards fade when pointed at, and buttons give slightly
   when pressed. Moving from one page to the next cross-fades in browsers
@@ -133,9 +165,9 @@ background.
 
 `assets/vendor/three.min.js` is not the whole three.js library. It is a
 cut-down copy (version 0.188) that holds only the parts `assets/stage.js`
-uses, which makes it about a quarter smaller. If `stage.js` starts using
+and `assets/city.js` use, which makes it about a quarter smaller. If either starts using
 another part of three.js (anything written `THREE.Something` that it did not
-use before), the reel will stop with "is not a constructor" until the copy is
+use before), it will stop with "is not a constructor" until the copy is
 rebuilt. To rebuild it, in an empty folder, with Node.js installed:
 
 ```bash
@@ -143,7 +175,7 @@ npm install esbuild three@0.188.0
 ```
 
 ```bash
-echo "export { $(grep -o 'THREE\.[A-Za-z0-9_]*' /path/to/assets/stage.js | sort -u | sed 's/THREE\.//' | paste -sd, -) } from 'three';" > entry.js
+echo "export { $(grep -oh 'THREE\.[A-Za-z0-9_]*' /path/to/assets/stage.js /path/to/assets/city.js | sort -u | sed 's/THREE\.//' | paste -sd, -) } from 'three';" > entry.js
 ```
 
 ```bash
