@@ -37,7 +37,9 @@ const ROAD = 9;                   // half the width of the roadway
 const LINE = 16;                  // from the middle of the avenue to the front of the towers
 const LAMP = 10;                  // from the middle of the avenue to the street lamps
 const STAND = -0.95;               // where the camera stands, just left of the centre line
-const LANES = [3.0, 6.5];         // the middle of each lane, from the centre line
+const LANES = [3.0, 6.5];
+const SPEEDS = { site: [8.5, 7], city: [13, 10] };   // metres a second, by lane; each must divide LEN * 2 * a whole number (see LOOP)
+const LOOP = LEN * 2;             // seconds after which every lane has gone a whole number of times round         // the middle of each lane, from the centre line
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const seg = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
@@ -414,8 +416,8 @@ const CRANE_FRAG = `
 const CAR_SHARED = `
   attribute vec4 aCar;                  // lane (x), where it starts (z), speed (+ toward the camera), when it turns up (0..1)
   attribute float aFleet;               // 0 site traffic, 1 city traffic
-  uniform float uSite, uTraffic;
-  float carZ() { return along(aCar.y + aCar.z * uTime); }
+  uniform float uSite, uTraffic, uDrive;
+  float carZ() { return along(aCar.y + aCar.z * uDrive); }
   float carHere(float z) { float on = aFleet < 0.5 ? uSite : uTraffic; return risen(z) * ease(seg(on, aCar.w * 0.86, aCar.w * 0.86 + 0.14)); }
 `;
 const CAR_VERT = `
@@ -634,7 +636,7 @@ function traffic() {
   const boxes = [], wheels = [], lamps = [], beams = [];
   // Each lane is filled twice over: once with site trucks, once with city traffic. Only one fleet is out at a time.
   for (const fleet of [0, 1]) for (const side of [-1, 1]) LANES.forEach((lane, li) => {
-    const speed = -side * (fleet ? [13, 10][li] : [8.5, 7][li]);       // on the right, away; on the left, toward the camera
+    const speed = -side * (fleet ? SPEEDS.city : SPEEDS.site)[li];       // on the right, away; on the left, toward the camera
     for (let z = -pick(0, 30); z > -LEN + 20;) {
       const kind = fleet ? (li && rnd() < 0.3 ? 'bus' : rnd() < 0.2 ? 'van' : 'car') : rnd() < 0.55 ? 'dump' : 'flat';
       const K = FLEET[kind], car = [side * lane, z, speed, rnd(), fleet];
@@ -687,9 +689,9 @@ export async function mount(section) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small(), powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 1);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, 2, 0.5, 30000);
+  const camera = new THREE.PerspectiveCamera(60, 2, 0.5, 600000);
   const P0 = plan(), T = traffic();
-  const U = { uTravel: { value: 0 }, uTime: { value: 0 } };
+  const U = { uTravel: { value: 0 }, uTime: { value: 0 }, uDrive: { value: 0 } };
   for (const k of Object.keys(STORY(0))) U[k] = { value: 0 };
   const shader = (vertexShader, fragmentShader, { uniforms = {}, ...rest } = {}) => new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...U, ...uniforms }, ...rest });
   const add = (mesh, order) => { mesh.frustumCulled = false; mesh.renderOrder = order; scene.add(mesh); return mesh; };
@@ -748,8 +750,8 @@ export async function mount(section) {
   }
 
   const sky = add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), shader(SKY_VERT, SKY_FRAG, { uniforms: { uUnproject: { value: camera.matrixWorld.clone() } }, depthWrite: false })), 3);
-  const ground = add(new THREE.Mesh(new THREE.PlaneGeometry(60000, 24000), shader(GROUND_VERT, GROUND_FRAG, { blending: THREE.AdditiveBlending, depthWrite: false })), 6);
-  ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -11970);       // it runs on to the horizon
+  const ground = add(new THREE.Mesh(new THREE.PlaneGeometry(1000000, 500000), shader(GROUND_VERT, GROUND_FRAG, { blending: THREE.AdditiveBlending, depthWrite: false })), 6);
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -249970);      // it runs on until it meets the sky, with no gap to show as a line
 
   for (const mirror of [1, -1]) dots(P0.lights, 7, [['position', 3], ['aGlow', 3], ['aOrder', 1]], LIGHT_VERT, mirror);
 
@@ -809,6 +811,9 @@ export async function mount(section) {
     const S = STORY(P);
     for (const k of Object.keys(S)) U[k].value = S[k];
     U.uTime.value = clock;
+    // Vehicles run on a clock that starts again every LOOP seconds, when every lane is back where it began,
+    // so their positions stay exact however long the page is left open.
+    U.uDrive.value = clock % LOOP;
     U.uTravel.value = (P * 20 + glide) % (LEN * 64);
     const polished = S.uPaved > 0.02 && level < 3;
     for (const m of mirrors) m.visible = polished;

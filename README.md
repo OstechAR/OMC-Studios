@@ -147,6 +147,10 @@ none of it is video, and there are no model files.
 - A line-drawn skyline stands on the footer of every page. It is one file,
   `assets/art/skyline.svg`, placed by the `.foot::before` rule in
   `assets/site.css`. Remove that rule to take it away.
+  It stands in the empty lower margin of the closing band ("Tell us what
+  it has to do"). A page that does not end with that band needs
+  `class="ends-plain"` on its `<main>` tag, as `start.html` and `404.html`
+  have, so the drawing gets room of its own and does not cover the text.
 - The Visual page ends with four stills from the city build
   (`assets/art/build-*.webp`), under "One scene, from plan to place".
 
