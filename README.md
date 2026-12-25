@@ -93,10 +93,13 @@ drawn live in the browser by `assets/stage.js`; none of it is video.
 - **Change which shots a page shows:** add or remove a whole `<article>`.
   The shots are `generate`, `build`, `look`, `drift`, `sound`, `master`,
   `interact`, `evaporate`, and a page can use any run of them in that order.
-- `drift` is the car. It is drawn from a few curves in `assets/stage.js`
-  (look for `carShell`), so there is no model file. Where `drift` is a page's
-  last shot the car comes to rest in view; otherwise it drives off past the
-  camera.
+- `drift` is the car. There is no model file: `assets/stage.js` builds it.
+  `carBody` stretches one smooth skin over cross-sections placed by a few
+  curves (`carFloor`, `carBelt`, `carTop`, `carPlan`), so the shape is changed
+  by moving points on those curves. `carSkin` paints the windows, shut lines,
+  grilles and lamps onto that skin, and `carWheel` makes the wheels and brakes.
+  The paint colour is `CAR_PAINT`. Where `drift` is a page's last shot the car
+  comes to rest in view; otherwise it drives off past the camera.
 - **Change colours, speed or shapes:** `assets/stage.js`. The camera position
   for each shot is the `POSE` list at the top.
 

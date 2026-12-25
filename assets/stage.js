@@ -83,7 +83,7 @@ function studioLight(renderer) {
     const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power) }));
     m.position.set(...pos); m.scale.set(...size); room.add(m);
   };
-  panel(0xffffff, 16, [0, 14, 2], [16, 0.2, 9]);
+  for (const z of [-1.4, 2, 5.4]) panel(0xffffff, 21, [0, 14, z], [18, 0.2, 2.3]);     // strips overhead: what glossy paint is photographed under
   panel(0xfff0d2, 12, [-15, 5, 6], [0.2, 9, 7]);
   panel(0xcfe1ff, 7, [15, 4, -5], [0.2, 7, 9]);
   panel(0xffffff, 5, [0, 3, 18], [12, 4, 0.2]);
@@ -97,9 +97,9 @@ function studioLight(renderer) {
 const DUST_VERT = `
   attribute vec3 aFrom; attribute float aSeed; attribute float aDelay;
   uniform float uMode, uT, uTime, uScale, uSize, uAlpha;
-  varying float vA;
+  varying float vA; varying float vSeed;
   void main() {
-    vec3 p; float a; float grow = 1.0;
+    vec3 p; float a; float grow = 1.0; vSeed = aSeed;
     if (uMode < 0.5) {
       // gather: from a slow cloud to a place on the mark
       float k = clamp((uT - aSeed * 0.42) / 0.58, 0.0, 1.0); k = k * k * (3.0 - 2.0 * k);
@@ -148,10 +148,12 @@ const MARK_FRAG = `
     #include <colorspace_fragment>
   }`;
 
-/* ----- The car: one smooth shell drawn from a few curves, so there is no model file to load. -----
-   Along its length the shell is a row of cross-sections. Each cross-section is the same
-   list of points (floor, sill, flank, shoulder, glass, roof), placed by the curves below. */
-const CAR = { half: 2.2, width: 0.95, wheel: 0.36, arch: 0.45, front: 1.32, rear: -1.3, scale: 0.95 };
+/* ----- The car -----
+   There is no model file. The body is one smooth skin stretched over cross-sections, which a few
+   curves place along the car. Its windows, shut lines, grilles and lamps are painted onto that
+   skin (carSkin). The wheels, brakes and mirrors are separate small parts. */
+const CAR_PAINT = 0x343c47;
+const CAR = { half: 2.2, wheel: 0.355, arch: 0.398, front: 1.34, rear: -1.28, track: 0.75, scale: 0.95 };
 // A smooth curve through a few [x, y] points.
 const through = (pts) => (x) => {
   let i = 1; while (i < pts.length - 1 && x > pts[i][0]) i++;
@@ -159,69 +161,203 @@ const through = (pts) => (x) => {
   const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], d = x1 - x0, t = clamp((x - x0) / d), t2 = t * t, t3 = t2 * t;
   return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * d * slope(i - 1) + (3 * t2 - 2 * t3) * y1 + (t3 - t2) * d * slope(i);
 };
-function carShell() {
-  const { half, width, wheel, arch, front, rear } = CAR;
-  // Heights along the car, from tail (-1) to nose (1): the floor, the deck (bonnet and boot), and the cabin above it.
-  const floorY = through([[-1, 0.5], [-0.92, 0.34], [-0.7, 0.2], [0, 0.17], [0.75, 0.17], [0.93, 0.25], [1, 0.42]]);
-  const deckY = through([[-1, 0.7], [-0.9, 0.94], [-0.75, 0.97], [-0.4, 0.93], [0, 0.9], [0.35, 0.86], [0.7, 0.74], [0.92, 0.62], [1, 0.5]]);
-  const cabin = through([[-1, 0], [-0.86, 0], [-0.7, 0.07], [-0.45, 0.22], [-0.12, 0.31], [0.1, 0.29], [0.28, 0.16], [0.42, 0.03], [0.47, 0], [1, 0]]);
-  const STATIONS = 97, RING = 22;
-  const pos = [], groups = [[], [], [], [], []];    // paint, glass, underside, headlights, tail lights
-  const xs = [];
-  for (let i = 0; i < STATIONS; i++) {
-    const n = Math.sin((i / (STATIONS - 1) * 2 - 1) * Math.PI / 2), x = n * half; xs.push(n);
-    const round = Math.max(0.02, Math.pow(1 - Math.pow(Math.abs(n), 5), 0.2));
-    const hw = width * (1 - (n > 0 ? 0.1 : 0.05) * n * n) * round;
-    const yb = floorY(n), yd = Math.max(deckY(n), yb + 0.02), h = Math.max(0, cabin(n));
-    const over = (c) => (Math.abs(x - c) < arch ? wheel + Math.sqrt(arch * arch - (x - c) * (x - c)) : 0);
-    const yl = Math.min(Math.max(yb, over(front), over(rear)), yd - 0.05), wi = Math.max(0, hw - 0.34);
-    const crown = (f) => 0.05 * (1 - f * f) * round;
-    // One side, from the middle of the floor up to the middle of the roof.
-    const side = [
-      [0, yb], [wi, yb], [wi, yl], [hw * 0.96, yl], [hw, lerp(yl, yd, 0.45)], [hw * 0.985, lerp(yl, yd, 0.8)], [hw * 0.93, yd],
-      [hw * 0.82, yd + crown(0.82)], [hw * 0.74, yd + crown(0.74) + h * 0.68], [hw * 0.6, yd + crown(0.6) + h * 0.94],
-      [hw * 0.34, yd + crown(0.34) + h], [0, yd + crown(0) + h],
-    ];
-    // A ring of 22 points: rows 0 to 11 up the right side, then rows 10 to 1 back down the left.
-    for (let j = 0; j < 12; j++) pos.push(x, side[j][1], side[j][0]);
-    for (let j = 10; j > 0; j--) pos.push(x, side[j][1], -side[j][0]);
+// The car's lines, from tail (-1) to nose (1): the underside, the shoulder, the top along the
+// middle (boot, rear glass, roof, windscreen, bonnet), and the half-width seen from above.
+const carFloor = through([[-1, 0.37], [-0.96, 0.3], [-0.8, 0.2], [-0.5, 0.16], [0.5, 0.15], [0.8, 0.16], [0.93, 0.19], [1, 0.21]]);
+const carBelt = through([[-1, 0.89], [-0.93, 0.93], [-0.78, 0.97], [-0.58, 0.985], [-0.3, 0.93], [0.1, 0.9], [0.4, 0.885], [0.61, 0.875], [0.8, 0.8], [0.93, 0.675], [0.985, 0.575], [1, 0.53]]);
+const carTop = through([[-1, 0.93], [-0.95, 1.0], [-0.88, 1.0], [-0.7, 1.04], [-0.45, 1.17], [-0.2, 1.245], [0, 1.235], [0.14, 1.195], [0.3, 1.06], [0.43, 0.935], [0.6, 0.915], [0.8, 0.84], [0.93, 0.705], [0.985, 0.595], [1, 0.545]]);
+const carPlan = through([[-1, 0.9], [-0.58, 0.965], [-0.1, 0.935], [0.3, 0.93], [0.61, 0.955], [0.85, 0.9], [1, 0.82]]);
+// Seen from above, both ends are blunt with round corners.
+const carWide = (n) => Math.max(0, carPlan(n) * Math.pow(1 - Math.pow(Math.abs(n), 6), 0.27));
+// How high the wheel opening reaches, d along the car from the middle of a wheel.
+const carArch = (d) => {
+  const R = CAR.arch, a = Math.abs(d), e = 0.94 * R;
+  if (a >= R) return 0;
+  return a <= e ? CAR.wheel + Math.sqrt(R * R - a * a) : (CAR.wheel + Math.sqrt(R * R - e * e)) * (R - a) / (R - e);
+};
+const look = (xs, ys, x) => { let a = 0, b = xs.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (xs[m] < x) a = m; else b = m; } return lerp(ys[a], ys[b], clamp((x - xs[a]) / (xs[b] - xs[a] || 1))); };
+// The skin is wrapped along the outline seen from above, so the nose and tail get their share of it.
+const CAR_ALONG = (() => {
+  const n = [], u = []; let len = 0, px = -CAR.half, pz = carWide(-1);
+  for (let i = 0; i <= 1600; i++) {
+    const t = i / 800 - 1, at = Math.sign(t) * (1 - Math.pow(1 - Math.abs(t), 3)), x = at * CAR.half, z = carWide(at);
+    len += Math.hypot(x - px, z - pz); px = x; pz = z; n.push(at); u.push(len);
   }
-  const rowOf = (j) => (j <= 11 ? j : 22 - j);
-  for (let i = 0; i < STATIONS - 1; i++) {
-    const n = (xs[i] + xs[i + 1]) / 2, h = cabin(n);
-    for (let j = 0; j < RING; j++) {
-      const k = (j + 1) % RING, low = Math.min(rowOf(j), rowOf(k));
-      const a = i * RING + j, b = (i + 1) * RING + j, c = (i + 1) * RING + k, d = i * RING + k;
-      let m = 0;
-      if (low <= 2) m = 2;
-      else if (h > 0.02 && low >= 7 && !(low >= 9 && n > -0.4 && n < 0.13)) m = 1;
-      else if (low === 4 && n > 0.84) m = 3;
-      else if (low === 4 && n < -0.88) m = 4;
-      else if (low === 3 && (n > 0.8 || n < -0.86)) m = 1;         // a dark band under each light bar, so the lights read
-      groups[m].push(a, b, d, b, c, d);
-    }
+  return { n, u: u.map((v) => v / len) };
+})();
+// Where a point along the car falls across the skin, 0 (middle of the tail) to 1 (middle of the nose), and back again.
+const carU = (n) => look(CAR_ALONG.n, CAR_ALONG.u, n), carN = (u) => look(CAR_ALONG.u, CAR_ALONG.n, u);
+// Up the painted skin: 0 under the middle, then the sill, the shoulder, the roof rail, and 1 on top of the middle.
+// Rows sit close together on each side of an edge (ridge, shoulder, roof rail), so the surface turns over a narrow band.
+const SKIN = { sill: 0.1, belt: 0.5, rail: 0.72, rows: 31, ridge: 0.72,
+  flank: [0, 0.02, 0.12, 0.24, 0.36, 0.48, 0.6, 0.705, 0.72, 0.735, 0.82, 0.9, 0.975, 1], side: [0.04, 0.25, 0.5, 0.75, 0.95, 1], top: [0.04, 0.2, 0.4, 0.6, 0.8, 0.93, 1] };
+
+// One side of one cross-section, from under the middle of the car up to the top of the middle.
+// Each row is [half-width, height, place up the skin].
+function carSection(n, out) {
+  const x = n * CAR.half, hw = carWide(n), yb = carFloor(n), belt = Math.max(carBelt(n), yb + 0.03), top = Math.max(carTop(n), belt + 0.004);
+  const H = top - belt, cab = ease(seg(H, 0.07, 0.2));                  // 0 over the bonnet and boot, 1 over the cabin
+  const yl = Math.min(Math.max(yb, carArch(x - CAR.front), carArch(x - CAR.rear)), belt - 0.04);
+  const wi = Math.max(0, hw - 0.44), q0 = (yl - yb) / (belt - yb);
+  // The flank is widest along a ridge two thirds of the way up. Below it the side tucks under,
+  // and is drawn in a little between the wheels; above it the side leans in to the shoulder.
+  const waist = 0.03 * ease(seg(n, -0.42, -0.2)) * (1 - ease(seg(n, 0.2, 0.42)));
+  const flank = (q) => (q < SKIN.ridge ? hw * (1 - 0.115 * Math.pow(SKIN.ridge - q, 1.5)) - waist * Math.exp(-Math.pow((q - 0.3) / 0.22, 2)) : hw * (1 - 0.24 * (q - SKIN.ridge)));
+  let k = 0; const put = (z, y, v) => { out[k++] = z; out[k++] = y; out[k++] = v; };
+  // underside, then up into the wheel well where there is one
+  put(0, yb, 0); put(wi, yb, 0.05); put(wi, yl, 0.07); put(flank(q0), yl, 0.09);
+  // the flank, from the sill (or the wheel opening) to the shoulder
+  for (const at of SKIN.flank) { const q = Math.max(q0, at); put(flank(q), lerp(yb, belt, q), SKIN.sill + (SKIN.belt - SKIN.sill) * q); }
+  // Above the shoulder there are two shapes: a low dome (bonnet, boot) and a cabin (glass
+  // leaning in to a roof rail, then the roof). cab blends from one to the other.
+  const zb = flank(1), e = Math.min(0.035, H * 0.6), zr = zb * 0.66, yr = belt + H * 0.8;
+  const dome = (s) => belt + (H - e) * (1 - Math.pow(s, 2.2)) + e * (1 - Math.pow(s, 8));
+  for (const t of SKIN.side) {
+    const s = lerp(1, 0.8, t);
+    const cz = lerp(zb - 0.035, zr, t) + 0.02 * Math.sin(Math.PI * t), cy = lerp(belt, yr, Math.pow(t, 0.92));
+    put(lerp(zb * s, cz, cab), lerp(dome(s), cy, cab), SKIN.belt + (SKIN.rail - SKIN.belt) * t);
+  }
+  for (const t of SKIN.top) {
+    const s = 0.8 * (1 - t);
+    const cz = zr * (1 - t), cy = yr + (top - yr) * (1 - (1 - t) * (1 - t));
+    put(lerp(zb * s, cz, cab), lerp(dome(s), cy, cab), SKIN.rail + (1 - SKIN.rail) * t);
+  }
+}
+function carBody() {
+  // Where the cross-sections go: spread along the car, with more around each wheel opening.
+  const all = [];
+  for (let i = 0; i <= 124; i++) all.push(carN(i / 124));
+  for (const c of [CAR.front, CAR.rear]) {
+    for (let i = -12; i <= 12; i++) all.push((c + Math.sin(i / 12 * Math.PI / 2) * 0.94 * CAR.arch) / CAR.half);
+    for (const d of [-1, -0.97, 0.97, 1]) all.push((c + d * CAR.arch) / CAR.half);
+  }
+  all.sort((a, b) => a - b);
+  const ns = []; for (const n of all) if (!ns.length || carU(n) - carU(ns[ns.length - 1]) > 0.0007) ns.push(n);
+  const R = SKIN.rows, RING = 2 * (R - 1), row = new Float32Array(R * 3), pos = [], uv = [], index = [];
+  for (const n of ns) {
+    carSection(n, row); const u = carU(n);
+    // The nose leans back and the tail tucks under, so neither end is a flat wall.
+    const lean = n > 0 ? -0.3 * ease(seg(n, 0.86, 1)) : 0.3 * ease(seg(-n, 0.86, 1)), from = n > 0 ? 0.27 : 0.92;
+    const x = (j) => n * CAR.half + lean * (row[j * 3 + 1] - from);
+    // a ring: up the right side, then back down the left
+    for (let j = 0; j < R; j++) { pos.push(x(j), row[j * 3 + 1], row[j * 3]); uv.push(u, row[j * 3 + 2]); }
+    for (let j = R - 2; j > 0; j--) { pos.push(x(j), row[j * 3 + 1], -row[j * 3]); uv.push(u, row[j * 3 + 2]); }
+  }
+  for (let i = 0; i < ns.length - 1; i++) for (let j = 0; j < RING; j++) {
+    const k = (j + 1) % RING, a = i * RING + j, b = (i + 1) * RING + j, c = (i + 1) * RING + k, d = i * RING + k;
+    if ((i + j) & 1) index.push(a, b, d, b, c, d); else index.push(a, b, c, a, c, d);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
-  const index = []; groups.forEach((list, m) => { g.addGroup(index.length, list.length, m); for (const v of list) index.push(v); });
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
   g.setIndex(index); g.computeVertexNormals();
   return g;
 }
-// A wheel: tyre, a dark barrel behind the spokes, and a five-spoke rim. The axle runs along z.
-function carWheel() {
-  const R = CAR.wheel, W = 0.135;
-  const tyre = new THREE.LatheGeometry([[0.2, -W], [R - 0.035, -W], [R, -W + 0.04], [R, W - 0.04], [R - 0.035, W], [0.2, W]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
-  tyre.rotateX(Math.PI / 2);
-  const barrel = new THREE.CylinderGeometry(0.215, 0.215, 0.2, 24); barrel.rotateX(Math.PI / 2);
-  const face = new THREE.Shape(); face.absarc(0, 0, 0.24, 0, Math.PI * 2);
-  for (let k = 0; k < 5; k++) {
-    const a = k * Math.PI * 2 / 5, gap = new THREE.Path();
-    gap.absarc(0, 0, 0.2, a + 0.2, a + 1.057); gap.absarc(0, 0, 0.075, a + 0.9, a + 0.36, true); gap.closePath();
-    face.holes.push(gap);
+
+// The painted skin: three pictures that wrap the body. One is its colour, one is its finish
+// (red: clear coat, green: roughness, blue: metal), and one is what glows.
+function carSkin(W) {
+  const Hh = W / 2, px = W / 2048;
+  const layer = (fill) => { const c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'); x.fillStyle = fill; x.fillRect(0, 0, W, Hh); x.lineJoin = x.lineCap = 'round'; return x; };
+  const KIND = {
+    paint: ['#ffffff', 'rgb(255,118,178)'], glass: ['#06080b', 'rgb(150,12,235)'], gloss: ['#0a0b0d', 'rgb(255,46,70)'],
+    matte: ['#101113', 'rgb(0,190,0)'], seam: ['#030304', 'rgb(40,180,60)'], lens: ['#191b1f', 'rgb(255,20,150)'],
+    steel: ['#c8ccd2', 'rgb(0,70,255)'], ruby: ['#3a0607', 'rgb(255,20,60)'],
+  };
+  const colour = layer(KIND.paint[0]), finish = layer(KIND.paint[1]), glow = layer('#000');
+  const X = (n) => carU(n) * W, Y = (v) => (1 - v) * Hh;
+  const side = (q) => SKIN.sill + (SKIN.belt - SKIN.sill) * q;         // a height up the flank, 0 at the sill and 1 at the shoulder
+  // The nose and tail are faces. These find the place on one that is z out from the middle of the car.
+  const out = (z, end) => { let a = 0.9, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (carWide(end * m) > z) a = m; else b = m; } return end * (a + b) / 2; };
+  const nose = (z) => out(z, 1), tail = (z) => out(z, -1);
+  const trace = (ctx, pts, close) => { ctx.beginPath(); pts.forEach(([n, v], i) => ctx[i ? 'lineTo' : 'moveTo'](X(n), Y(v))); if (close) ctx.closePath(); };
+  // Fill a shape, with its corners rounded by r pixels.
+  const fill = (kind, pts, r = 0) => [colour, finish].forEach((ctx, i) => {
+    ctx.fillStyle = ctx.strokeStyle = KIND[kind][i]; trace(ctx, pts, true); ctx.fill();
+    if (r) { ctx.lineWidth = 2 * r * px; ctx.stroke(); }
+  });
+  const line = (kind, pts, w = 2.2) => [colour, finish].forEach((ctx, i) => { ctx.strokeStyle = KIND[kind][i]; ctx.lineWidth = w * px; trace(ctx, pts, false); ctx.stroke(); });
+  const lit = (css, pts, r = 0, blur = 0) => { glow.fillStyle = glow.strokeStyle = css; glow.shadowColor = css; glow.shadowBlur = blur * px; trace(glow, pts, true); glow.fill(); if (r) { glow.lineWidth = 2 * r * px; glow.stroke(); } glow.shadowBlur = 0; };
+
+  // Underside and wheel wells, then the dark sill, chin and tail.
+  fill('matte', [[-1, 0], [1, 0], [1, SKIN.sill], [-1, SKIN.sill]]);
+  fill('matte', [[-1, side(0)], [1, side(0)], [1, side(0.1)], [-1, side(0.1)]]);
+  fill('matte', [[-0.86, side(0.1)], [-0.9, side(0.3)], [-1, side(0.3)], [-1, side(0)], [-0.86, side(0)]], 3);
+  // Glass: windscreen, side windows, rear window.
+  fill('glass', [[0.15, 1], [0.428, 1], [0.424, 0.9], [0.405, 0.8], [0.385, 0.755], [0.17, 0.755], [0.15, 0.8]], 5);
+  fill('glass', [[0.33, 0.537], [0.3, 0.6], [0.215, 0.693], [-0.34, 0.693], [-0.47, 0.6], [-0.535, 0.537]], 4);
+  fill('glass', [[-0.4, 1], [-0.4, 0.82], [-0.43, 0.765], [-0.69, 0.765], [-0.725, 0.83], [-0.725, 1]], 5);
+  fill('gloss', [[0.432, 1], [0.452, 1], [0.44, 0.8], [0.412, 0.745], [0.398, 0.75], [0.424, 0.83]], 2);      // the panel under the wipers
+  line('gloss', [[-0.215, 0.537], [-0.225, 0.693]], 9);                                                       // the post between the door and rear glass
+  // Shut lines: doors, bonnet, boot, bumpers.
+  line('seam', [[0.3, side(0.1)], [0.3, side(0.62)], [0.31, side(1)], [0.325, 0.537]]);
+  line('seam', [[-0.2, side(0.1)], [-0.2, side(0.6)], [-0.212, side(1)], [-0.215, 0.537]]);
+  line('seam', [[0.455, 0.575], [0.7, 0.57], [0.9, 0.57], [nose(0.7), 0.6], [nose(0.5), 0.6], [1, 0.6]]);
+  line('seam', [[-0.77, 1], [-0.775, 0.7], [-0.8, 0.585], [-0.92, 0.575], [tail(0.7), 0.56], [-1, 0.56]]);
+  line('seam', [[0.8, side(0.36)], [0.82, side(0.62)]]);
+  line('seam', [[-0.795, side(0.4)], [-0.86, side(0.76)]]);
+  line('gloss', [[-0.165, side(0.9)], [-0.105, side(0.9)]], 5);                                               // door handle
+  // The rim of each wheel opening.
+  for (const c of [CAR.front, CAR.rear]) {
+    const lip = [];
+    for (let i = -20; i <= 20; i++) {
+      const a = i / 20 * 1.75, x = c + Math.sin(a) * (CAR.arch + 0.016), y = CAR.wheel + Math.cos(a) * (CAR.arch + 0.016), n = x / CAR.half;
+      lip.push([n, side(clamp((y - carFloor(n)) / (carBelt(n) - carFloor(n))))]);
+    }
+    line('matte', lip, 7);
   }
-  const rim = new THREE.ExtrudeGeometry(face, { depth: 0.03, bevelEnabled: false, curveSegments: 20 });
-  rim.translate(0, 0, W - 0.045);
-  return { tyre, barrel, rim };
+  // Front: a wide low intake, a vent at each corner, and a lamp at each corner with a thin blade of light.
+  fill('matte', [[1, side(0.14)], [nose(0.46), side(0.14)], [nose(0.56), side(0.3)], [nose(0.46), side(0.46)], [1, side(0.46)]], 4);
+  line('gloss', [[1, side(0.3)], [nose(0.5), side(0.3)]], 3);
+  fill('matte', [[nose(0.68), side(0.16)], [0.93, side(0.16)], [0.925, side(0.36)], [nose(0.72), side(0.4)]], 3);
+  fill('lens', [[nose(0.4), side(0.66)], [nose(0.6), side(0.6)], [0.95, side(0.6)], [0.885, side(0.74)], [0.84, side(0.9)], [0.9, side(0.95)], [nose(0.62), side(0.9)], [nose(0.42), side(0.8)]], 3);
+  lit('#ffffff', [[nose(0.43), side(0.78)], [nose(0.62), side(0.87)], [0.905, side(0.92)], [0.86, side(0.895)], [0.91, side(0.865)], [nose(0.62), side(0.82)], [nose(0.44), side(0.735)]], 0, 5);
+  lit('#dfe9ff', [[nose(0.6), side(0.66)], [nose(0.72), side(0.66)], [nose(0.72), side(0.74)], [nose(0.6), side(0.74)]], 2, 4);
+  // Rear: one bar of light across the tail, and two exhausts in the dark lower panel.
+  fill('ruby', [[-0.9, side(0.76)], [-1, side(0.76)], [-1, side(0.9)], [-0.9, side(0.9)]], 2);
+  lit('#ff1a0d', [[-0.905, side(0.805)], [-1, side(0.805)], [-1, side(0.855)], [-0.905, side(0.855)]], 0, 6);
+  fill('steel', [[tail(0.26), side(0.1)], [tail(0.46), side(0.1)], [tail(0.46), side(0.24)], [tail(0.26), side(0.24)]], 3);
+  fill('seam', [[tail(0.29), side(0.125)], [tail(0.43), side(0.125)], [tail(0.43), side(0.215)], [tail(0.29), side(0.215)]], 1);
+
+  const sheet = (ctx, srgb) => { const t = new THREE.CanvasTexture(ctx.canvas); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  return { map: sheet(colour, true), finish: sheet(finish, false), glow: sheet(glow, true) };
+}
+
+// A wheel, with its axle along z and its outer face toward +z: tyre, rim, spokes, brake disc and caliper.
+function carWheel() {
+  const lathe = (pts, n) => { const g = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), n); g.rotateX(Math.PI / 2); return g; };
+  const half = [[0.266, 0.118], [0.276, 0.129], [0.31, 0.135], [0.338, 0.126], [0.352, 0.1], [0.355, 0.07], [0.355, 0.052], [0.347, 0.048], [0.347, 0.04], [0.355, 0.036], [0.355, 0.008], [0.347, 0.004]];
+  const tyre = lathe([...half.map(([r, y]) => [r, -y]), ...half.slice().reverse()], 48);
+  const barrel = lathe([[0.252, -0.112], [0.252, 0.096]], 40);
+  const rim = lathe([[0.236, 0.09], [0.258, 0.1], [0.266, 0.122], [0.274, 0.117], [0.27, 0.1]], 48);
+  // Five spokes that each split in two on the way out, dished in toward the hub. Each arm is a
+  // bar made of short lengths, so it can follow the dish.
+  const dish = (r) => 0.096 - 0.05 * (1 - ease(seg(r, 0.04, 0.25)));
+  const P = [], quad = (a, b, c, d) => P.push(...a, ...b, ...c, ...a, ...c, ...d), deg = Math.PI / 180, R0 = 0.05, R1 = 0.254, T = 0.03;
+  for (let k = 0; k < 5; k++) for (const way of [-1, 1]) {
+    const at = (r, off, back) => {
+      const a = (k * 72 + way * lerp(1.5, 10.5, ease(seg(r, R0, R1)))) * deg, c = Math.cos(a), sn = Math.sin(a);
+      return [c * r - sn * off, sn * r + c * off, dish(r) - back];
+    };
+    for (let i = 0; i < 7; i++) {
+      const r0 = lerp(R0, R1, i / 7), r1 = lerp(R0, R1, (i + 1) / 7), w0 = lerp(0.021, 0.0125, i / 7), w1 = lerp(0.021, 0.0125, (i + 1) / 7);
+      quad(at(r0, -w0, 0), at(r1, -w1, 0), at(r1, w1, 0), at(r0, w0, 0));
+      quad(at(r0, w0, 0), at(r1, w1, 0), at(r1, w1, T), at(r0, w0, T));
+      quad(at(r0, -w0, 0), at(r0, -w0, T), at(r1, -w1, T), at(r1, -w1, 0));
+    }
+  }
+  // the hub cap
+  for (let i = 0; i < 20; i++) {
+    const a = i / 20 * Math.PI * 2, b = (i + 1) / 20 * Math.PI * 2, r = 0.062, z = dish(0) + 0.008;
+    P.push(0, 0, z, Math.cos(a) * r, Math.sin(a) * r, z, Math.cos(b) * r, Math.sin(b) * r, z);
+    quad([Math.cos(a) * r, Math.sin(a) * r, z], [Math.cos(a) * r, Math.sin(a) * r, z - 0.04], [Math.cos(b) * r, Math.sin(b) * r, z - 0.04], [Math.cos(b) * r, Math.sin(b) * r, z]);
+  }
+  const spokes = new THREE.BufferGeometry();
+  spokes.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); spokes.computeVertexNormals();
+  const disc = new THREE.CylinderGeometry(0.205, 0.205, 0.02, 32); disc.rotateX(Math.PI / 2); disc.translate(0, 0, 0.022);
+  const grip = new THREE.Shape(); grip.absarc(0, 0, 0.232, 2.75, 3.75); grip.absarc(0, 0, 0.135, 3.75, 2.75, true); grip.closePath();
+  const caliper = new THREE.ExtrudeGeometry(grip, { depth: 0.07, bevelEnabled: false, curveSegments: 6 }); caliper.translate(0, 0, -0.012);
+  return { tyre, barrel, rim, spokes, disc, caliper };
 }
 const DUST_FRAG = `
   uniform vec3 uColor; varying float vA;
@@ -231,6 +367,39 @@ const DUST_FRAG = `
     gl_FragColor = vec4(uColor * a, a);
     #include <colorspace_fragment>
   }`;
+
+// Tyre smoke: soft uneven puffs, lit from above, laid over the picture like real smoke.
+const SMOKE_FRAG = `
+  uniform vec3 uColor; varying float vA; varying float vSeed;
+  void main() {
+    vec2 p = gl_PointCoord - 0.5;
+    if (dot(p, p) > 0.25) discard;
+    float wisp = 0.9 + 0.45 * sin(p.x * 11.0 + vSeed * 40.0) * sin(p.y * 9.0 - vSeed * 23.0);
+    float a = clamp(smoothstep(0.5, 0.1, length(p)) * wisp * vA, 0.0, 1.0);
+    gl_FragColor = vec4(uColor * (0.66 + 0.42 * (0.5 - p.y)) * a, a);
+  }`;
+// The glow around a lamp. It is brightest when the lamp points at the camera.
+const FLARE_VERT = `
+  attribute vec3 aDir; attribute vec3 aTint; uniform float uScale; varying vec3 vTint;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    float f = max(0.0, dot(normalize(mat3(modelMatrix) * aDir), normalize(cameraPosition - world.xyz)));
+    vTint = aTint * f * f * 0.55;
+    vec4 mv = viewMatrix * world; gl_Position = projectionMatrix * mv;
+    gl_PointSize = (0.16 + 0.62 * f) * uScale / -mv.z;
+  }`;
+const FLARE_FRAG = `
+  varying vec3 vTint;
+  void main() { float a = pow(max(0.0, 1.0 - length(gl_PointCoord - 0.5) * 2.0), 2.6); gl_FragColor = vec4(vTint * a, 1.0); }`;
+// The light the headlamps throw on the floor ahead.
+const BEAM_FRAG = `
+  varying vec2 vP;
+  void main() {
+    float along = vP.x * 0.5 + 0.5, across = vP.y / (0.2 + 0.75 * along);
+    float a = exp(-across * across * 3.2) * pow(1.0 - along, 1.6) * smoothstep(0.0, 0.07, along);
+    gl_FragColor = vec4(vec3(0.82, 0.9, 1.0) * a * 0.2, 1.0);
+  }`;
+const FLAT_VERT = 'varying vec2 vP; void main() { vP = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 
 // Setting the reel up is a lot of work. It is done in short slices with a pause between,
 // so the page keeps answering scrolls and taps while it happens.
@@ -407,13 +576,13 @@ export async function mount(section) {
 
   await breathe();
   /* ----- Motion: a car drifts around the floor, with smoke off its rear tyres and marks behind it ----- */
-  let car, shell, smoke, marks, stays = false; const wheels = [], route = [], ROUTE = 240, DRIFT_FROM = 0.13, DRIFT_TO = 0.95;
+  let car, shell, smoke, marks, flare, stays = false; const wheels = [], route = [], ROUTE = 240, DRIFT_FROM = 0.13, DRIFT_TO = 0.95;
   if (has('drift')) {
     // The car comes out of the dark at the back, crosses the back of the floor facing the camera,
     // and swings round the near side. As the last chapter it comes to rest in view; otherwise it
     // leaves past the camera.
     stays = at.drift === N - 1;
-    const S = CAR.scale, RAD = 3.2, CX = 0.5, CZ = 0.8, TRACK = 0.75;
+    const S = CAR.scale, RAD = 3.2, CX = 0.5, CZ = 0.8, TRACK = CAR.track;
     const place = (u) => {
       const th = lerp(-60, stays ? -212 : -330, u) * Math.PI / 180;
       const r = RAD + 19 * Math.pow(1 - ease(seg(u, 0, 0.3)), 2) + (stays ? -2.1 * ease(seg(u, 0.68, 1)) : 24 * easeIn(seg(u, 0.74, 1)));
@@ -435,35 +604,73 @@ export async function mount(section) {
       const inside = Math.sign(nx * Math.sin(yaw) + nz * Math.cos(yaw)) || 1;     // which side the middle is on, from the driver's seat
       const cos = Math.cos(yaw), sin = Math.sin(yaw);
       const tyre = (side) => [x + CAR.rear * S * cos + side * TRACK * S * sin, z - CAR.rear * S * sin + side * TRACK * S * cos];
-      was = { u, x, z, yaw, slip: b, dist, lean: -inside * b, steer: clamp(turn(Math.atan2(-tz, tx) - yaw), -0.6, 0.6), tyres: [tyre(1), tyre(-1)] };
+      was = { u, x, z, yaw, slip: b, dist, lean: -inside * b, steer: clamp(turn(Math.atan2(-tz, tx) - yaw), -0.5, 0.5), tyres: [tyre(1), tyre(-1)] };
       route.push(was);
     }
 
     car = new THREE.Group(); car.scale.setScalar(S); scene.add(car);
-    const lamp = (color, power) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power) });
-    shell = new THREE.Mesh(carShell(), [
-      new THREE.MeshPhysicalMaterial({ color: 0xa4abb5, roughness: 0.32, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.9 }),
-      new THREE.MeshStandardMaterial({ color: 0x06080b, roughness: 0.06, metalness: 0.85, envMapIntensity: 1.1 }),
-      new THREE.MeshStandardMaterial({ color: 0x090a0c, roughness: 0.9, metalness: 0 }),
-      lamp(0xffffff, 2.2), lamp(0xff2415, 2.4),
-    ]);
-    shell.castShadow = true; car.add(shell);
+    // The body, and what is fixed to it, lean together. The wheels stay on the floor.
+    shell = new THREE.Group(); car.add(shell);
+    const skin = carSkin(small() ? 1024 : 2048), sharp = renderer.capabilities.getMaxAnisotropy();
+    skin.map.anisotropy = Math.min(4, sharp);
+    const coat = { color: CAR_PAINT, clearcoat: 1, clearcoatRoughness: 0.04 };
+    const body = new THREE.Mesh(carBody(), new THREE.MeshPhysicalMaterial({
+      ...coat, map: skin.map, roughness: 1, metalness: 1, roughnessMap: skin.finish, metalnessMap: skin.finish, clearcoatMap: skin.finish,
+      emissive: 0xffffff, emissiveMap: skin.glow, emissiveIntensity: 3,
+    }));
+    body.castShadow = true; shell.add(body);
+    const pod = new THREE.LatheGeometry(Array.from({ length: 9 }, (_, i) => new THREE.Vector2(Math.sin(i / 8 * Math.PI), -Math.cos(i / 8 * Math.PI))), 14);
+    const paintwork = new THREE.MeshPhysicalMaterial({ ...coat, roughness: 0.46, metalness: 0.7 });
+    const trim = new THREE.MeshStandardMaterial({ color: 0x0a0b0d, roughness: 0.3, metalness: 0.2 });
+    const stalk = new THREE.BoxGeometry(0.045, 0.02, 0.07);
+    for (const side of [1, -1]) {
+      const mirror = new THREE.Mesh(pod, paintwork), arm = new THREE.Mesh(stalk, trim);
+      mirror.scale.set(0.052, 0.044, 0.082); mirror.position.set(0.71, carBelt(0.33) + 0.058, side * 0.965); mirror.rotation.y = side * 0.2;
+      arm.position.set(0.72, carBelt(0.33) + 0.03, side * 0.88);
+      shell.add(mirror, arm);
+    }
     const parts = carWheel();
-    const rubber = new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.82, metalness: 0 });
-    const alloy = new THREE.MeshStandardMaterial({ color: 0xc9ced6, roughness: 0.28, metalness: 1 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.6, metalness: 0.4 });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.85, metalness: 0 });
+    const alloy = new THREE.MeshStandardMaterial({ color: 0xcfd3d8, roughness: 0.26, metalness: 1 });
+    const barrel = new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.5, metalness: 0.8, side: THREE.DoubleSide });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x33363b, roughness: 0.45, metalness: 1 });
+    const grip = new THREE.MeshStandardMaterial({ color: COLOR.visual, roughness: 0.42, metalness: 0.3 });
     for (const [x, side] of [[CAR.front, 1], [CAR.front, -1], [CAR.rear, 1], [CAR.rear, -1]]) {
-      const hub = new THREE.Group(), roll = new THREE.Group();
-      hub.position.set(x, CAR.wheel, side * TRACK);
-      roll.rotation.y = side < 0 ? Math.PI : 0;       // the rim faces outward on both sides
-      for (const [geo, mat] of [[parts.tyre, rubber], [parts.barrel, dark], [parts.rim, alloy]]) { const m = new THREE.Mesh(geo, mat); m.castShadow = true; roll.add(m); }
-      hub.add(roll); car.add(hub);
+      const hub = new THREE.Group(), turn = new THREE.Group(), roll = new THREE.Group();
+      hub.position.set(x, CAR.wheel, side * CAR.track);
+      turn.rotation.y = side < 0 ? Math.PI : 0;       // the spokes face outward on both sides
+      for (const [geo, mat, shade] of [[parts.tyre, rubber, true], [parts.barrel, barrel, false], [parts.rim, alloy, false], [parts.spokes, alloy, false]]) { const m = new THREE.Mesh(geo, mat); m.castShadow = shade; roll.add(m); }
+      turn.add(roll, new THREE.Mesh(parts.disc, steel), new THREE.Mesh(parts.caliper, grip));
+      hub.add(turn); car.add(hub);
       wheels.push({ hub, roll, dir: -side, front: x > 0 });
     }
+    // The dark the car throws straight down, which is what sits it on the floor.
+    const under = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 3), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, premultipliedAlpha: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      vertexShader: FLAT_VERT,
+      fragmentShader: 'varying vec2 vP; void main() { float a = smoothstep(1.0, 0.45, abs(vP.x)) * smoothstep(1.0, 0.3, abs(vP.y)); gl_FragColor = vec4(0.0, 0.0, 0.0, a * a * 0.82); }',
+    }));
+    under.rotation.x = -Math.PI / 2; under.position.y = 0.012; under.renderOrder = 2; car.add(under);
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(7, 5.4), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      vertexShader: FLAT_VERT, fragmentShader: BEAM_FRAG,
+    }));
+    beam.rotation.x = -Math.PI / 2; beam.position.set(5.55, 0.014, 0); beam.renderOrder = 2; car.add(beam);
+    // A glow at each lamp: two white at the front, three red across the back.
+    const lamps = [[2.17, 0.5, 0.6, 1, 0, 0.3, 1, 1, 1], [2.17, 0.5, -0.6, 1, 0, -0.3, 1, 1, 1],
+      [-2.24, 0.81, 0.62, -1, 0, 0.25, 0.9, 0.06, 0.03], [-2.24, 0.81, -0.62, -1, 0, -0.25, 0.9, 0.06, 0.03], [-2.26, 0.81, 0, -1, 0, 0, 0.55, 0.04, 0.02]];
+    const fg = new THREE.BufferGeometry();
+    fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(lamps.flatMap((l) => l.slice(0, 3))), 3));
+    fg.setAttribute('aDir', new THREE.BufferAttribute(new Float32Array(lamps.flatMap((l) => l.slice(3, 6))), 3));
+    fg.setAttribute('aTint', new THREE.BufferAttribute(new Float32Array(lamps.flatMap((l) => l.slice(6, 9))), 3));
+    flare = new THREE.Points(fg, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: FLARE_VERT, fragmentShader: FLARE_FRAG, uniforms: { uScale: { value: 1 } },
+    }));
+    flare.frustumCulled = false; shell.add(flare);
 
     // Smoke and marks are laid out once along the part of the route where the car is sideways.
     const hot = route.filter((q) => q.slip > 0.45), first = Math.round(hot[0].u * ROUTE), end = Math.round(hot[hot.length - 1].u * ROUTE);
-    const count = small() ? 900 : 1800;
+    const count = small() ? 700 : 1300;
     const pos = new Float32Array(count * 3), vel = new Float32Array(count * 3), seed = new Float32Array(count), when = new Float32Array(count);
     for (let i = 0; i < count; i++) {
       const q = route[first + Math.floor(rnd() * (end - first + 1))], [wx, wz] = q.tyres[i % 2];
@@ -478,8 +685,11 @@ export async function mount(section) {
     sg.setAttribute('aFrom', new THREE.BufferAttribute(vel, 3));
     sg.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
     sg.setAttribute('aDelay', new THREE.BufferAttribute(when, 1));
-    smoke = new THREE.Points(sg, dustMaterial(2, 0xc3cad6, 0.42));
-    smoke.material.uniforms.uAlpha.value = 0.4;
+    smoke = new THREE.Points(sg, new THREE.ShaderMaterial({
+      vertexShader: DUST_VERT, fragmentShader: SMOKE_FRAG, transparent: true, depthWrite: false, premultipliedAlpha: true,
+      uniforms: { uMode: { value: 2 }, uT: { value: 0 }, uTime: { value: 0 }, uScale: { value: 1 }, uSize: { value: 0.58 }, uAlpha: { value: 0.19 }, uColor: { value: new THREE.Vector3(0.66, 0.68, 0.71) } },
+    }));
+    smoke.renderOrder = 3;
     smoke.frustumCulled = false; scene.add(smoke);
 
     const mp = [], ms = [], mside = [], mi = [];
@@ -542,10 +752,12 @@ export async function mount(section) {
     else { camera.setViewOffset(W, H, 0, H * 0.15, W, H); reach = clamp(1.32 / camera.aspect, 1, 3.4); }
     camera.updateProjectionMatrix();
     const scale = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360));
-    for (const d of [gather, vapour, smoke]) if (d) d.material.uniforms.uScale.value = scale;
+    for (const d of [gather, vapour, smoke, flare]) if (d) d.material.uniforms.uScale.value = scale;
   };
   new ResizeObserver(resize).observe(pin);
-  shadows(); resize();
+  // The lighter the picture, the fewer puffs of smoke, each a little thicker to make up for it.
+  const thin = () => { if (!smoke) return; const keep = [1, 1, 0.75, 0.55][level]; smoke.geometry.setDrawRange(0, Math.round(smoke.geometry.attributes.position.count * keep)); smoke.material.uniforms.uAlpha.value = 0.19 / keep; };
+  shadows(); thin(); resize();
 
   // Timing. A running average of the gap between frames: slow for about a second and the
   // reel steps down a level (two, if it is very slow); smooth for a while and it tries one
@@ -554,7 +766,7 @@ export async function mount(section) {
   // it is given), so the reel goes back to where it started and stops adjusting.
   const LAST = LEVELS.length - 1;
   let pace = 16, since = 0, smoothFor = 0, raised = false, locked = false, settled = false, fellFrom = -1, paceThen = 0;
-  const step = (to) => { level = to; since = 0; smoothFor = 0; pace = 16; shadows(); resize(); };
+  const step = (to) => { level = to; since = 0; smoothFor = 0; pace = 16; shadows(); thin(); resize(); };
   const judge = (gap) => {
     if (gap > 1000) { since = 0; return; }                    // the tab was away
     since += gap;
@@ -821,7 +1033,7 @@ export async function mount(section) {
   // For checking a single moment by hand or in a test: stage.show(2.5)
   section.stage = {
     show: (p, t = 3) => { running = false; frozen = true; caption(p); draw(p, t, 0.016); },
-    chapters: names, renderer,
+    chapters: names, renderer, scene, camera, car: () => car,
     quality: () => `level ${level}, ${renderer.getPixelRatio().toFixed(2)}x, shadows ${LEVELS[level].shadow || 'off'}`,
   };
 }
